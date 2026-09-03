@@ -3,6 +3,7 @@ import { Outfit } from "next/font/google";
 import "./globals.css";
 import Provider from "./provider";
 import { ClerkProvider } from "@clerk/nextjs"
+import { ConvexClientProvider } from "./ConvexReactClient";
 
 
 
@@ -20,9 +21,9 @@ export default function RootLayout({ children,}:Readonly<{children:React.ReactNo
       
     >
       <body className={outfit.className}>
-        <Provider>
+        <ConvexClientProvider>
           {children}
-        </Provider>
+        </ConvexClientProvider>
         </body>
     </html>
     </ClerkProvider>
