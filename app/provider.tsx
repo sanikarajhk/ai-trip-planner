@@ -6,6 +6,7 @@ import Header from "./_components/Header";
 import { api } from '@/convex/_generated/api';
 import { useMutation } from 'convex/react';
 import { UserDetailContext } from '@/context/UserDetailContext';
+import { TripProvider } from '@/context/TripContext';
 
 function Provider({ children }: Readonly<{ children: React.ReactNode }>) {
 
@@ -31,10 +32,12 @@ function Provider({ children }: Readonly<{ children: React.ReactNode }>) {
 
   return (
     <UserDetailContext.Provider value={{userDetail, setUserDetail}}>
-    <div>
-      <Header />
-      {children}
-    </div>
+      <TripProvider>
+        <div>
+          <Header />
+          {children}
+        </div>
+      </TripProvider>
     </UserDetailContext.Provider>
   )
 }
