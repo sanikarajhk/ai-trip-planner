@@ -9,6 +9,7 @@ const isPublicRoute = createRouteMatcher([
   '/view-trip(.*)',
   '/my-trips(.*)',
   '/flights(.*)',
+  '/join(.*)',
   '/api(.*)',
 ])
 

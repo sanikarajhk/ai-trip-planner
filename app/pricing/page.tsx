@@ -11,6 +11,7 @@ import {
   getDestinationPricing,
   calculateTripCostBreakdown,
   parseDurationToDays,
+  formatINR,
 } from "@/lib/pricingData";
 import { useTrip } from "@/context/TripContext";
 import {
@@ -27,6 +28,7 @@ import {
   Search,
   CheckCircle2,
   TrendingUp,
+  IndianRupee,
 } from "lucide-react";
 
 function PricingLoading() {
@@ -124,9 +126,7 @@ function PricingContent() {
         <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
           <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
           <div>
-            <strong>Estimated Travel Budget:</strong> All prices shown below are realistic market approximations
-            calculated from current seasonal trends, traveler averages, and typical cost indices. Exact costs vary
-            based on travel season, advance booking, and personal preferences.
+            <strong>Disclaimer:</strong> Prices are estimates in Indian Rupees (₹) and may vary based on availability, travel season, dates, and booking time.
           </div>
         </div>
 
@@ -138,14 +138,14 @@ function PricingContent() {
                 {breakdown.isDailyOnly ? "Estimated Daily Budget" : `Calculated Total for ${breakdown.days} Days`}
               </span>
               <div className="text-4xl md:text-5xl font-extrabold text-primary mt-1">
-                ${breakdown.grandTotal.toLocaleString()}
+                ₹{formatINR(breakdown.grandTotal)}
                 <span className="text-sm md:text-base font-normal text-muted-foreground ml-2">
                   {breakdown.isDailyOnly ? "/ day (excl. flights)" : "total estimated expense"}
                 </span>
               </div>
               {!breakdown.isDailyOnly && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  Includes ~${breakdown.dailyTotal} daily expenses × {breakdown.days} days + ~${breakdown.flightEstimate} average airfare
+                  Includes ~₹{formatINR(breakdown.dailyTotal)} daily expenses × {breakdown.days} days + ~₹{formatINR(breakdown.flightEstimate)} average airfare
                 </p>
               )}
             </div>
@@ -157,7 +157,7 @@ function PricingContent() {
                   Tier: {breakdown.selectedTier.toUpperCase()}
                 </span>
                 <span className="text-muted-foreground">
-                  ${breakdown.dailyTotal}/day on ground
+                  ₹{formatINR(breakdown.dailyTotal)}/day on ground
                 </span>
               </div>
             </div>
@@ -184,7 +184,7 @@ function PricingContent() {
                 <Hotel className="w-4 h-4 text-primary" />
               </div>
               <div className="text-xl font-bold">
-                ${pricing.accommodation[breakdown.selectedTier].nightly}
+                ₹{formatINR(pricing.accommodation[breakdown.selectedTier].nightly)}
                 <span className="text-xs font-normal text-muted-foreground"> / night</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -199,7 +199,7 @@ function PricingContent() {
                 <Utensils className="w-4 h-4 text-primary" />
               </div>
               <div className="text-xl font-bold">
-                ${pricing.food[breakdown.selectedTier].daily}
+                ₹{formatINR(pricing.food[breakdown.selectedTier].daily)}
                 <span className="text-xs font-normal text-muted-foreground"> / day</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -214,7 +214,7 @@ function PricingContent() {
                 <Compass className="w-4 h-4 text-primary" />
               </div>
               <div className="text-xl font-bold">
-                ${pricing.activities[breakdown.selectedTier].daily}
+                ₹{formatINR(pricing.activities[breakdown.selectedTier].daily)}
                 <span className="text-xs font-normal text-muted-foreground"> / day</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -229,7 +229,7 @@ function PricingContent() {
                 <Car className="w-4 h-4 text-primary" />
               </div>
               <div className="text-xl font-bold">
-                ${pricing.transportation[breakdown.selectedTier].daily}
+                ₹{formatINR(pricing.transportation[breakdown.selectedTier].daily)}
                 <span className="text-xs font-normal text-muted-foreground"> / day</span>
               </div>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -268,12 +268,12 @@ function PricingContent() {
                   Backpackers, hostels, authentic street food & public transit.
                 </p>
                 <div className="text-3xl font-extrabold text-foreground mt-3">
-                  ${pricing.dailyTotals.budget}
+                  ₹{formatINR(pricing.dailyTotals.budget)}
                   <span className="text-xs font-normal text-muted-foreground"> / day</span>
                 </div>
                 {daysCount && (
                   <p className="text-xs font-semibold text-primary mt-1">
-                    ~${(pricing.dailyTotals.budget * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2)).toLocaleString()} total ({daysCount} days + flights)
+                    ~₹{formatINR(pricing.dailyTotals.budget * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2))} total ({daysCount} days + flights)
                   </p>
                 )}
               </div>
@@ -282,28 +282,28 @@ function PricingContent() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Stays (~${pricing.accommodation.budget.nightly}/nt):</strong>{" "}
+                    <strong>Stays (~₹{formatINR(pricing.accommodation.budget.nightly)}/nt):</strong>{" "}
                     {pricing.accommodation.budget.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Food (~${pricing.food.budget.daily}/day):</strong>{" "}
+                    <strong>Food (~₹{formatINR(pricing.food.budget.daily)}/day):</strong>{" "}
                     {pricing.food.budget.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Activities (~${pricing.activities.budget.daily}/day):</strong>{" "}
+                    <strong>Activities (~₹{formatINR(pricing.activities.budget.daily)}/day):</strong>{" "}
                     {pricing.activities.budget.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Transit (~${pricing.transportation.budget.daily}/day):</strong>{" "}
+                    <strong>Transit (~₹{formatINR(pricing.transportation.budget.daily)}/day):</strong>{" "}
                     {pricing.transportation.budget.description}
                   </div>
                 </li>
@@ -329,12 +329,12 @@ function PricingContent() {
                   Boutique 3-4★ hotels, casual sit-down dining, tours & comfort.
                 </p>
                 <div className="text-3xl font-extrabold text-foreground mt-3">
-                  ${pricing.dailyTotals.moderate}
+                  ₹{formatINR(pricing.dailyTotals.moderate)}
                   <span className="text-xs font-normal text-muted-foreground"> / day</span>
                 </div>
                 {daysCount && (
                   <p className="text-xs font-semibold text-primary mt-1">
-                    ~${(pricing.dailyTotals.moderate * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2)).toLocaleString()} total ({daysCount} days + flights)
+                    ~₹{formatINR(pricing.dailyTotals.moderate * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2))} total ({daysCount} days + flights)
                   </p>
                 )}
               </div>
@@ -343,28 +343,28 @@ function PricingContent() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Stays (~${pricing.accommodation.moderate.nightly}/nt):</strong>{" "}
+                    <strong>Stays (~₹{formatINR(pricing.accommodation.moderate.nightly)}/nt):</strong>{" "}
                     {pricing.accommodation.moderate.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Food (~${pricing.food.moderate.daily}/day):</strong>{" "}
+                    <strong>Food (~₹{formatINR(pricing.food.moderate.daily)}/day):</strong>{" "}
                     {pricing.food.moderate.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Activities (~${pricing.activities.moderate.daily}/day):</strong>{" "}
+                    <strong>Activities (~₹{formatINR(pricing.activities.moderate.daily)}/day):</strong>{" "}
                     {pricing.activities.moderate.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Transit (~${pricing.transportation.moderate.daily}/day):</strong>{" "}
+                    <strong>Transit (~₹{formatINR(pricing.transportation.moderate.daily)}/day):</strong>{" "}
                     {pricing.transportation.moderate.description}
                   </div>
                 </li>
@@ -390,12 +390,12 @@ function PricingContent() {
                   5★ luxury resorts, fine dining, private drivers & VIP access.
                 </p>
                 <div className="text-3xl font-extrabold text-foreground mt-3">
-                  ${pricing.dailyTotals.luxury}
+                  ₹{formatINR(pricing.dailyTotals.luxury)}
                   <span className="text-xs font-normal text-muted-foreground"> / day</span>
                 </div>
                 {daysCount && (
                   <p className="text-xs font-semibold text-primary mt-1">
-                    ~${(pricing.dailyTotals.luxury * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2)).toLocaleString()} total ({daysCount} days + flights)
+                    ~₹{formatINR(pricing.dailyTotals.luxury * daysCount + Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2))} total ({daysCount} days + flights)
                   </p>
                 )}
               </div>
@@ -404,28 +404,28 @@ function PricingContent() {
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Stays (~${pricing.accommodation.luxury.nightly}/nt):</strong>{" "}
+                    <strong>Stays (~₹{formatINR(pricing.accommodation.luxury.nightly)}/nt):</strong>{" "}
                     {pricing.accommodation.luxury.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Food (~${pricing.food.luxury.daily}/day):</strong>{" "}
+                    <strong>Food (~₹{formatINR(pricing.food.luxury.daily)}/day):</strong>{" "}
                     {pricing.food.luxury.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Activities (~${pricing.activities.luxury.daily}/day):</strong>{" "}
+                    <strong>Activities (~₹{formatINR(pricing.activities.luxury.daily)}/day):</strong>{" "}
                     {pricing.activities.luxury.description}
                   </div>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                    <strong>Transit (~${pricing.transportation.luxury.daily}/day):</strong>{" "}
+                    <strong>Transit (~₹{formatINR(pricing.transportation.luxury.daily)}/day):</strong>{" "}
                     {pricing.transportation.luxury.description}
                   </div>
                 </li>
@@ -459,7 +459,7 @@ function PricingContent() {
       <div className="p-3.5 rounded-xl bg-muted/60 border text-xs text-muted-foreground flex items-start gap-2.5 max-w-3xl mx-auto">
         <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <div>
-          <strong>Budgeting Note:</strong> All prices are realistic estimates based on travel industry averages to help you compare destinations. These figures are approximate estimates and may vary by season, exchange rates, and availability.
+          <strong>Disclaimer:</strong> Prices are estimates in Indian Rupees (₹) and may vary based on availability, travel season, dates, and booking time.
         </div>
       </div>
 
@@ -528,7 +528,7 @@ function PricingContent() {
                     <Plane className="w-3.5 h-3.5 text-primary" /> Approx. Flight
                   </span>
                   <span className="font-semibold text-foreground">
-                    ${dest.flightRange.min} - ${dest.flightRange.max}
+                    ₹{formatINR(dest.flightRange.min)} - ₹{formatINR(dest.flightRange.max)}
                   </span>
                 </div>
 
@@ -538,7 +538,7 @@ function PricingContent() {
                     <Hotel className="w-3.5 h-3.5 text-primary" /> Hotel / Night
                   </span>
                   <span className="font-semibold text-foreground">
-                    ${dest.accommodation.budget.nightly} - ${dest.accommodation.luxury.nightly}
+                    ₹{formatINR(dest.accommodation.budget.nightly)} - ₹{formatINR(dest.accommodation.luxury.nightly)}
                   </span>
                 </div>
 
@@ -548,7 +548,7 @@ function PricingContent() {
                     <Utensils className="w-3.5 h-3.5 text-primary" /> Daily Food
                   </span>
                   <span className="font-semibold text-foreground">
-                    ~${dest.food.moderate.daily} / day
+                    ~₹{formatINR(dest.food.moderate.daily)} / day
                   </span>
                 </div>
 
@@ -558,7 +558,7 @@ function PricingContent() {
                     <Compass className="w-3.5 h-3.5 text-primary" /> Sightseeing
                   </span>
                   <span className="font-semibold text-foreground">
-                    ~${dest.activities.moderate.daily} / day
+                    ~₹{formatINR(dest.activities.moderate.daily)} / day
                   </span>
                 </div>
 
@@ -566,7 +566,7 @@ function PricingContent() {
                 <div className="flex items-center justify-between pt-1 border-t border-dashed">
                   <span className="font-semibold text-foreground">Daily Budget (Est.)</span>
                   <span className="font-bold text-primary text-sm">
-                    ${dest.dailyTotals.budget} - ${dest.dailyTotals.moderate} / day
+                    ₹{formatINR(dest.dailyTotals.budget)} - ₹{formatINR(dest.dailyTotals.moderate)} / day
                   </span>
                 </div>
               </div>

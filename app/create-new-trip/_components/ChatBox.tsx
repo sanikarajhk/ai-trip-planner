@@ -2,12 +2,13 @@
 
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Send, Loader2, Sparkles, MapPin, Calendar, Users, DollarSign, Heart, CheckCircle2, Plane } from 'lucide-react';
+import { Send, Loader2, Sparkles, MapPin, Calendar, Users, DollarSign, Heart, CheckCircle2, Plane, Share2 } from 'lucide-react';
 import React, { useState, useRef, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import Link from 'next/link';
+import ShareTripModal from '@/components/ShareTripModal';
 
 type ChatMessage = {
   role: string;
@@ -23,6 +24,7 @@ export type CollectedDetails = {
   groupSize?: string;
   budget?: string;
   interests?: string[];
+  tripId?: string;
 };
 
 export type ChatBoxProps = {
@@ -37,6 +39,7 @@ export type ChatBoxProps = {
     interests?: string[];
     suggestions?: any;
     itinerary?: any;
+    tripId?: string;
   }) => void;
 };
 
@@ -102,6 +105,7 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [savedTripId, setSavedTripId] = useState<string | null>(null);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [collected, setCollected] = useState<CollectedDetails>({});
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -241,7 +245,7 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
         if (!updatedCollected.duration && itinerary.days) {
           updatedCollected.duration = `${itinerary.days.length} Days`;
         }
-        if (!updatedCollected.groupSize) updatedCollected.groupSize = 'Couple / Solo';
+        if (!updatedCollected.groupSize) updatedCollected.groupSize = 'Solo';
         if (!updatedCollected.budget) updatedCollected.budget = 'Moderate';
         if (!updatedCollected.interests || updatedCollected.interests.length === 0) {
           updatedCollected.interests = ['Sightseeing', 'Culture'];
@@ -271,8 +275,13 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
             hotels: suggestions?.hotels,
             places: suggestions?.places,
             coordinates: updatedCollected.coordinates,
+            ownerName: user.fullName || user.firstName || user.username || undefined,
+            ownerEmail: user.primaryEmailAddress?.emailAddress || undefined,
           });
           setSavedTripId(tripId as string);
+          onTripDetailsUpdate?.({
+            tripId: tripId as string,
+          });
         } catch (saveErr) {
           console.error('Failed to auto-save trip to Convex:', saveErr);
         }
@@ -408,17 +417,29 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
         )}
 
         {savedTripId && (
-          <div className='p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2'>
+          <div className='p-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 flex items-center justify-between gap-2 flex-wrap'>
             <div className='flex items-center gap-1.5'>
               <CheckCircle2 className='w-4 h-4 text-emerald-600 shrink-0' />
               <span>Trip saved to your account!</span>
             </div>
-            <Link
-              href='/my-trips'
-              className='underline font-semibold hover:text-emerald-900 dark:hover:text-emerald-100 shrink-0'
-            >
-              View in My Trips
-            </Link>
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                onClick={() => setIsShareModalOpen(true)}
+                size='sm'
+                variant='outline'
+                className='h-7 text-xs flex items-center gap-1 bg-white dark:bg-background border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 cursor-pointer shadow-2xs'
+              >
+                <Share2 className='w-3.5 h-3.5 text-emerald-600' />
+                <span>Share Trip</span>
+              </Button>
+              <Link
+                href='/my-trips'
+                className='underline font-semibold hover:text-emerald-900 dark:hover:text-emerald-100 shrink-0'
+              >
+                View in My Trips
+              </Link>
+            </div>
           </div>
         )}
 
@@ -446,6 +467,14 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
           </Button>
         </div>
       </section>
+
+      {savedTripId && (
+        <ShareTripModal
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+          tripId={savedTripId}
+        />
+      )}
     </div>
   );
 }

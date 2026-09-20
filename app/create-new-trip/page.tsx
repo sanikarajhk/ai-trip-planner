@@ -7,8 +7,10 @@ import GlobalMap from './_components/GlobalMap';
 import Itinerary from './_components/Itinerary';
 import SuggestionsPanel from './_components/SuggestionsPanel';
 import { Button } from '@/components/ui/button';
-import { Compass, CalendarDays, Hotel, Plane } from 'lucide-react';
+import { Compass, CalendarDays, Hotel, Plane, Share2 } from 'lucide-react';
 import { useTrip } from '@/context/TripContext';
+import { useUser } from '@clerk/nextjs';
+import ShareTripModal from '@/components/ShareTripModal';
 
 export type TripDetails = {
   source?: string;
@@ -20,6 +22,7 @@ export type TripDetails = {
   budget?: string;
   interests?: string[];
   itinerary?: any;
+  tripId?: string;
   suggestions?: {
     hotels?: Array<{ name: string; rating: number; address?: string; price?: string; highlight?: string }>;
     places?: Array<{ name: string; description: string; category?: string }>;
@@ -27,7 +30,9 @@ export type TripDetails = {
 };
 
 function CreateNewTrip() {
+  const { user } = useUser();
   const [activeTab, setActiveTab] = useState<'map' | 'suggestions' | 'itinerary'>('map');
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const { activeTrip, updateActiveTrip } = useTrip();
   const [tripDetails, setTripDetails] = useState<TripDetails>(() => ({
     source: activeTrip?.source,
@@ -114,11 +119,22 @@ function CreateNewTrip() {
             </button>
           </div>
 
-          <Link href={getFlightsHref()}>
-            <Button variant='outline' size='sm' className='flex items-center gap-2 hover:border-primary hover:text-primary'>
-              <Plane className='w-4 h-4 text-primary' /> Flights
-            </Button>
-          </Link>
+          <div className='flex items-center gap-2'>
+            {tripDetails.tripId && user && (
+              <Button
+                onClick={() => setIsShareModalOpen(true)}
+                size='sm'
+                className='flex items-center gap-2 shadow-xs cursor-pointer'
+              >
+                <Share2 className='w-4 h-4' /> Share Trip
+              </Button>
+            )}
+            <Link href={getFlightsHref()}>
+              <Button variant='outline' size='sm' className='flex items-center gap-2 hover:border-primary hover:text-primary'>
+                <Plane className='w-4 h-4 text-primary' /> Flights
+              </Button>
+            </Link>
+          </div>
         </div>
 
         <div className='flex-1'>
@@ -135,10 +151,32 @@ function CreateNewTrip() {
             />
           )}
           {activeTab === 'itinerary' && (
-            <Itinerary itinerary={tripDetails.itinerary} />
+            <Itinerary
+              itinerary={tripDetails.itinerary}
+              onShare={tripDetails.tripId && user ? () => setIsShareModalOpen(true) : undefined}
+              tripId={tripDetails.tripId}
+              canEdit={Boolean(tripDetails.tripId && user?.id)}
+              currentUserId={user?.id}
+              currentUserName={
+                user?.fullName ||
+                user?.firstName ||
+                user?.username ||
+                (user?.primaryEmailAddress?.emailAddress
+                  ? user.primaryEmailAddress.emailAddress.split('@')[0]
+                  : 'Traveler')
+              }
+            />
           )}
         </div>
       </div>
+
+      {tripDetails.tripId && (
+        <ShareTripModal
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+          tripId={tripDetails.tripId}
+        />
+      )}
     </div>
   );
 }

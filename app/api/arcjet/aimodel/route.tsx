@@ -10,7 +10,7 @@ GUIDELINES FOR ITINERARY GENERATION:
    - If BOTH Destination and Duration are known from the conversation/collected state:
      -> IMMEDIATELY generate the complete, detailed day-by-day itinerary inside the "itinerary" field.
      -> Set "stage": "completed".
-     -> If groupSize, budget, or interests were not specified by the user, fill them in with sensible, delightful defaults (e.g., groupSize: "Couple / Solo", budget: "Moderate", interests: ["Culture", "Sightseeing", "Local Cuisine"]).
+     -> If groupSize, budget, or interests were not specified by the user, fill them in with sensible, delightful defaults (e.g., groupSize: "Solo", budget: "Moderate", interests: ["Culture", "Sightseeing", "Local Cuisine"]).
      -> In your conversational "resp", enthusiastically introduce the itinerary, highlight key experiences, and warmly invite the user to let you know if they would like to adjust the pace, budget, or activities.
 
 2. When to ask clarifying questions:

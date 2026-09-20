@@ -10,7 +10,21 @@ import { Button } from '@/components/ui/button';
 import Itinerary from '@/app/create-new-trip/_components/Itinerary';
 import SuggestionsPanel from '@/app/create-new-trip/_components/SuggestionsPanel';
 import GlobalMap from '@/app/create-new-trip/_components/GlobalMap';
-import { Calendar, Wallet, Users, Compass, Hotel, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import ShareTripModal from '@/components/ShareTripModal';
+import {
+  Calendar,
+  Wallet,
+  Users,
+  Compass,
+  Hotel,
+  ArrowLeft,
+  Loader2,
+  Sparkles,
+  Share2,
+  Users2,
+  DollarSign,
+} from 'lucide-react';
+import TripPricingPanel from '../_components/TripPricingPanel';
 
 export default function ViewTripPage({ params }: { params: Promise<{ tripId: string }> }) {
   const { tripId } = use(params);
@@ -19,7 +33,8 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
     api.trips.getTripById,
     user ? { tripId: tripId as Id<'TripsTable'>, userId: user.id } : 'skip'
   );
-  const [tab, setTab] = useState<'itinerary' | 'suggestions' | 'map'>('itinerary');
+  const [tab, setTab] = useState<'itinerary' | 'suggestions' | 'map' | 'pricing'>('itinerary');
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
   if (!isLoaded) {
     return (
@@ -53,7 +68,9 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
     return (
       <div className="max-w-4xl mx-auto py-20 px-6 text-center">
         <h1 className="text-2xl font-bold mb-2">Trip Not Found</h1>
-        <p className="text-muted-foreground mb-6">This trip does not exist or has been removed.</p>
+        <p className="text-muted-foreground mb-6">
+          This trip does not exist or you do not have permission to view it.
+        </p>
         <Link href="/my-trips">
           <Button>Return to My Trips</Button>
         </Link>
@@ -61,21 +78,73 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
     );
   }
 
+  const isOwner = Boolean(user?.id && trip?.userId && user.id === trip.userId);
+  const isMember = Boolean(user?.id && Array.isArray(trip?.members) && trip.members.includes(user.id));
+  const canEdit = Boolean(isOwner || isMember);
+  const currentUserName =
+    user?.fullName ||
+    user?.firstName ||
+    user?.username ||
+    (user?.primaryEmailAddress?.emailAddress ? user.primaryEmailAddress.emailAddress.split('@')[0] : 'Traveler');
+  const memberCount = trip.members?.length || 1;
+
   return (
     <div className="max-w-6xl mx-auto py-8 px-6 space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <Link href="/my-trips">
           <Button variant="ghost" size="sm" className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" /> Back to My Trips
           </Button>
         </Link>
+
+        <div className="flex items-center gap-3">
+          {!isOwner && (
+            <div className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 font-medium border border-blue-500/20">
+              <Users2 className="w-3.5 h-3.5" />
+              <span>Shared with you {trip.ownerName ? `by ${trip.ownerName}` : ''}</span>
+            </div>
+          )}
+
+          {isOwner && (
+            <Button
+              onClick={() => setIsShareModalOpen(true)}
+              size="sm"
+              className="flex items-center gap-2 shadow-xs"
+            >
+              <Share2 className="w-4 h-4" />
+              <span>Share Trip</span>
+            </Button>
+          )}
+        </div>
       </div>
 
       <div className="border rounded-2xl p-6 bg-card shadow-sm space-y-3">
-        <div className="flex items-center gap-2 text-primary text-sm font-semibold">
-          <Sparkles className="w-4 h-4" />
-          {trip.destination}
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="flex items-center gap-2 text-primary text-sm font-semibold">
+            <Sparkles className="w-4 h-4" />
+            {trip.destination}
+          </div>
+          {isOwner ? (
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary">
+                Owner
+              </span>
+              <Button
+                onClick={() => setIsShareModalOpen(true)}
+                size="sm"
+                className="flex items-center gap-1.5 h-8 text-xs font-semibold shadow-xs"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share Trip</span>
+              </Button>
+            </div>
+          ) : (
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              Collaborator
+            </span>
+          )}
         </div>
+
         <h1 className="text-3xl font-bold">{trip.tripTitle || `Trip to ${trip.destination}`}</h1>
         <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground pt-1">
           <div className="flex items-center gap-1.5">
@@ -92,6 +161,12 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
               <span>{trip.groupSize}</span>
             </div>
           )}
+          <div className="flex items-center gap-1.5">
+            <Users2 className="w-4 h-4 text-primary" />
+            <span>
+              {memberCount} {memberCount === 1 ? 'member' : 'members'}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -127,11 +202,30 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
         >
           <Compass className="w-4 h-4" /> Map View
         </button>
+        <button
+          onClick={() => setTab('pricing')}
+          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            tab === 'pricing'
+              ? 'bg-white shadow-sm text-primary font-semibold'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
+        >
+          <DollarSign className="w-4 h-4" /> Pricing
+        </button>
       </div>
 
       {/* Tab Content */}
       <div className="bg-card">
-        {tab === 'itinerary' && <Itinerary itinerary={trip.itinerary} />}
+        {tab === 'itinerary' && (
+          <Itinerary
+            itinerary={trip.itinerary}
+            onShare={isOwner ? () => setIsShareModalOpen(true) : undefined}
+            tripId={trip._id}
+            canEdit={canEdit}
+            currentUserId={user?.id}
+            currentUserName={currentUserName}
+          />
+        )}
         {tab === 'suggestions' && (
           <SuggestionsPanel
             destination={trip.destination}
@@ -147,7 +241,22 @@ export default function ViewTripPage({ params }: { params: Promise<{ tripId: str
             coordinates={trip.coordinates as [number, number]}
           />
         )}
+        {tab === 'pricing' && (
+          <TripPricingPanel
+            trip={trip}
+            currentUserId={user?.id}
+            canEdit={canEdit}
+          />
+        )}
       </div>
+
+      {/* Reusable Share Trip Modal */}
+      <ShareTripModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        tripId={trip._id}
+        initialInviteCode={trip.inviteCode}
+      />
     </div>
   );
 }

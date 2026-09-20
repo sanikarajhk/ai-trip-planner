@@ -21,5 +21,12 @@ export default defineSchema({
         places: v.optional(v.any()),
         coordinates: v.optional(v.array(v.number())),
         createdAt: v.number(),
-    }).index("by_userId", ["userId"])
+        ownerName: v.optional(v.string()),
+        ownerEmail: v.optional(v.string()),
+        members: v.optional(v.array(v.string())),
+        inviteCode: v.optional(v.string()),
+        pricing: v.optional(v.any()),
+    })
+        .index("by_userId", ["userId"])
+        .index("by_inviteCode", ["inviteCode"]),
 })

@@ -16,6 +16,7 @@ export interface ActivityTier {
 
 export interface TransportTier {
   daily: number;
+  airportRoundTrip?: number;
   description: string;
 }
 
@@ -26,7 +27,7 @@ export interface DestinationPricing {
   region: string;
   tagline: string;
   imageUrl: string;
-  currency: string;
+  currency: "INR";
   flightRange: {
     min: number;
     max: number;
@@ -60,6 +61,11 @@ export interface DestinationPricing {
   highlights: string[];
 }
 
+export function formatINR(amount: number): string {
+  if (isNaN(amount) || amount === null || amount === undefined) return "0";
+  return new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(Math.round(amount));
+}
+
 export const POPULAR_DESTINATIONS_PRICING: DestinationPricing[] = [
   {
     id: "paris",
@@ -68,75 +74,78 @@ export const POPULAR_DESTINATIONS_PRICING: DestinationPricing[] = [
     region: "Europe",
     tagline: "The City of Light, world-class art, fashion, and romantic culinary gems.",
     imageUrl: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 450,
-      max: 950,
-      description: "Typical round-trip flight from major international hubs",
+      min: 48000,
+      max: 78000,
+      description: "Typical round-trip flight per passenger from major Indian hubs into Paris (CDG)",
     },
     accommodation: {
       budget: {
-        nightly: 55,
+        nightly: 4800,
         label: "Hostels & Budget Stays",
         description: "Cozy hostels or private budget rooms in peripheral arrondissements",
       },
       moderate: {
-        nightly: 160,
+        nightly: 15500,
         label: "3-4★ Boutique Hotels",
         description: "Charming boutique stays in central areas like Le Marais or Latin Quarter",
       },
       luxury: {
-        nightly: 550,
+        nightly: 52000,
         label: "5★ Palace Hotels",
         description: "Iconic luxury hotels overlooking the Eiffel Tower or Tuileries Garden",
       },
     },
     food: {
       budget: {
-        daily: 32,
+        daily: 2000,
         description: "Fresh bakeries, street crepes, falafel on Rue des Rosiers, and grocery markets",
       },
       moderate: {
-        daily: 75,
+        daily: 5000,
         description: "Classic Parisian bistros, sidewalk cafes, wine bars with prix-fixe menus",
       },
       luxury: {
-        daily: 190,
+        daily: 14000,
         description: "Michelin-starred dining, river cruise gourmet dinners, premium wine pairings",
       },
     },
     activities: {
       budget: {
-        daily: 18,
+        daily: 800,
         description: "Free city strolls, Sacré-Cœur exterior, Jardin du Luxembourg, select museum passes",
       },
       moderate: {
-        daily: 45,
-        description: "Louvre Museum, Musée d'Orsay, Eiffel Tower summit, and Seine river cruises",
+        daily: 2200,
+        description: "Top museum entry (Louvre, Musée d'Orsay), Eiffel Tower, and free historic walks",
       },
       luxury: {
-        daily: 130,
+        daily: 8500,
         description: "Private museum curator tours, Palais Garnier opera box, Moulin Rouge VIP seating",
       },
     },
     transportation: {
       budget: {
-        daily: 9,
+        daily: 700,
+        airportRoundTrip: 3500,
         description: "Navigo Easy card, metro, RER, and extensive walking along the Seine",
       },
       moderate: {
-        daily: 20,
-        description: "Unlimited central metro/bus passes plus occasional city rideshare",
+        daily: 1000,
+        airportRoundTrip: 5000,
+        description: "Unlimited central metro/bus passes plus shared round-trip airport taxi",
       },
       luxury: {
-        daily: 75,
+        daily: 4500,
+        airportRoundTrip: 12000,
         description: "Private chauffeur service, dedicated airport transfers, and premium taxis",
       },
     },
     dailyTotals: {
-      budget: 114,
-      moderate: 300,
-      luxury: 945,
+      budget: 8300,
+      moderate: 23700,
+      luxury: 79000,
     },
     highlights: ["Eiffel Tower", "Louvre Museum", "Montmartre", "Seine Sunset Cruise"],
   },
@@ -147,75 +156,78 @@ export const POPULAR_DESTINATIONS_PRICING: DestinationPricing[] = [
     region: "Southeast Asia",
     tagline: "Tropical paradise of lush rice terraces, sacred sea temples, and serene beaches.",
     imageUrl: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?q=80&w=1038&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 650,
-      max: 1300,
-      description: "Round-trip international flight into Denpasar (DPS)",
+      min: 24000,
+      max: 42000,
+      description: "Round-trip international flight per passenger into Denpasar (DPS)",
     },
     accommodation: {
       budget: {
-        nightly: 22,
+        nightly: 1800,
         label: "Guest Houses & Homestays",
         description: "Clean Balinese homestays or surf hostels with pool and breakfast",
       },
       moderate: {
-        nightly: 85,
+        nightly: 6500,
         label: "Private Pool Villas & Boutique Resorts",
         description: "Stunning private pool villas in Ubud or trendy Canggu hotels",
       },
       luxury: {
-        nightly: 380,
+        nightly: 28000,
         label: "Ultra-Luxury Cliffside Resorts",
         description: "World-renowned clifftop retreats in Uluwatu or five-star jungle sanctuaries",
       },
     },
     food: {
       budget: {
-        daily: 14,
+        daily: 900,
         description: "Authentic local warungs (Nasi Goreng, Mie Goreng, fresh coconut water)",
       },
       moderate: {
-        daily: 38,
+        daily: 2600,
         description: "Organic health cafes, beachfront seafood grills, smoothie bowls, and cocktails",
       },
       luxury: {
-        daily: 110,
+        daily: 8500,
         description: "High-end cliffside sunset dining, chef tasting menus, and private beach dinners",
       },
     },
     activities: {
       budget: {
-        daily: 12,
+        daily: 800,
         description: "Temple visits (Tanah Lot, Uluwatu), beach sunsets, Campuhan Ridge Walk",
       },
       moderate: {
-        daily: 35,
+        daily: 2800,
         description: "Mount Batur sunrise trek, surf lessons, spa day, and Nusa Penida island tour",
       },
       luxury: {
-        daily: 115,
+        daily: 9500,
         description: "Private catamaran charter, helicopter tour over volcanoes, luxury wellness retreat",
       },
     },
     transportation: {
       budget: {
-        daily: 6,
+        daily: 450,
+        airportRoundTrip: 1500,
         description: "Scooter rental with helmets or short Gojek/Grab rides",
       },
       moderate: {
-        daily: 22,
+        daily: 1800,
+        airportRoundTrip: 2500,
         description: "Grab rides and dedicated full-day car hire with an English-speaking driver",
       },
       luxury: {
-        daily: 60,
+        daily: 4800,
+        airportRoundTrip: 5000,
         description: "Private luxury SUV with dedicated driver on call throughout the stay",
       },
     },
     dailyTotals: {
-      budget: 54,
-      moderate: 180,
-      luxury: 665,
+      budget: 3950,
+      moderate: 13700,
+      luxury: 50800,
     },
     highlights: ["Ubud Monkey Forest", "Uluwatu Temple", "Tegallalang Rice Terraces", "Seminyak Beach"],
   },
@@ -226,391 +238,406 @@ export const POPULAR_DESTINATIONS_PRICING: DestinationPricing[] = [
     region: "North America",
     tagline: "The electrifying metropolis of Broadway, iconic skylines, and endless cultural energy.",
     imageUrl: "https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 300,
-      max: 750,
-      description: "Domestic/transatlantic round-trip into JFK, LGA, or EWR",
+      min: 65000,
+      max: 110000,
+      description: "Round-trip transatlantic flight per passenger into JFK, LGA, or EWR",
     },
     accommodation: {
       budget: {
-        nightly: 85,
+        nightly: 7000,
         label: "Budget Pods & Outer-Borough Stays",
         description: "Micro-hotels, POD rooms, or stays in Queens/Brooklyn with easy subway access",
       },
       moderate: {
-        nightly: 240,
+        nightly: 20000,
         label: "Midtown & Downtown Boutique Hotels",
         description: "Modern hotels in Manhattan (Chelsea, SoHo, Midtown) with good transit links",
       },
       luxury: {
-        nightly: 650,
+        nightly: 65000,
         label: "5★ Landmark Manhattan Hotels",
         description: "Historic luxury at The Plaza, The Carlyle, or sleek Hudson Yards penthouses",
       },
     },
     food: {
       budget: {
-        daily: 35,
-        description: "Classic dollar-slices, street halal carts, bagel shops, Chinatown dumplings",
+        daily: 3200,
+        description: "Iconic NY dollar slices, bagel delis, street food carts, Chinatown dumplings",
       },
       moderate: {
-        daily: 85,
-        description: "Trendy neighborhood gastropubs, Italian trattorias, cocktail lounges",
+        daily: 8500,
+        description: "Classic NYC diners, trendy West Village bistros, rooftop cocktail lounges",
       },
       luxury: {
-        daily: 220,
-        description: "Multi-course Michelin dining (Le Bernardin, Eleven Madison Park, craft omakase)",
+        daily: 22000,
+        description: "Multi-course Michelin tasting menus, upscale Tribeca omakase, rooftop caviar",
       },
     },
     activities: {
       budget: {
-        daily: 20,
-        description: "Central Park walks, High Line, Staten Island Ferry views, Brooklyn Bridge",
+        daily: 1500,
+        description: "Central Park strolls, High Line, Staten Island Ferry skyline views, Brooklyn Bridge",
       },
       moderate: {
-        daily: 60,
-        description: "Summit One Vanderbilt / Top of the Rock, Met Museum, 9/11 Memorial",
+        daily: 4500,
+        description: "Empire State Building / Top of the Rock, 9/11 Memorial, MoMA, Statue of Liberty ferry",
       },
       luxury: {
-        daily: 175,
-        description: "Premium Broadway orchestra seats, private helicopter harbor tour, VIP museum access",
+        daily: 14000,
+        description: "Broadway front-orchestra seats, private helicopter tour, VIP museum tours",
       },
     },
     transportation: {
       budget: {
-        daily: 7,
-        description: "OMNY contactless subway & bus taps ($2.90 per ride) and walking",
+        daily: 800,
+        airportRoundTrip: 2500,
+        description: "MTA Subway 7-day unlimited OMNY rides and walking Manhattan grids",
       },
       moderate: {
-        daily: 25,
-        description: "Subway combination with occasional yellow taxi or Uber across boroughs",
+        daily: 2200,
+        airportRoundTrip: 6500,
+        description: "Subway combination with iconic yellow taxi cabs and Lyft/Uber",
       },
       luxury: {
-        daily: 90,
-        description: "Dedicated black car service and private airport transfers",
+        daily: 7000,
+        airportRoundTrip: 16000,
+        description: "Private chauffeur town car service and luxury black SUV airport transfers",
       },
     },
     dailyTotals: {
-      budget: 147,
-      moderate: 410,
-      luxury: 1135,
+      budget: 12500,
+      moderate: 35200,
+      luxury: 108000,
     },
-    highlights: ["Central Park", "Times Square", "Broadway", "Empire State Building"],
+    highlights: ["Times Square", "Central Park", "Statue of Liberty", "Broadway Theatre District"],
   },
   {
     id: "london",
     name: "London",
-    country: "UK",
+    country: "United Kingdom",
     region: "Europe",
-    tagline: "Timeless royalty, historic landmarks, world-leading theatre, and buzzing pub culture.",
+    tagline: "Historic royalty, West End theatre magic, and grand Victorian parks along the Thames.",
     imageUrl: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 480,
-      max: 920,
-      description: "Round-trip flights into Heathrow (LHR) or Gatwick (LGW)",
+      min: 48000,
+      max: 80000,
+      description: "Direct/connecting round-trip flights per passenger into Heathrow (LHR) or Gatwick (LGW)",
     },
     accommodation: {
       budget: {
-        nightly: 60,
-        label: "Hostels & Zone 2-3 Inns",
-        description: "Modern pod hostels or traditional B&Bs along underground lines",
+        nightly: 5500,
+        label: "Modern Hostels & Zone 2 Inns",
+        description: "Design-forward hostels in Shoreditch or friendly inns in Greenwich / Paddington",
       },
       moderate: {
-        nightly: 180,
-        label: "Central Boutique & Heritage Hotels",
-        description: "Characterful boutique hotels in Bloomsbury, Covent Garden, or Kensington",
+        nightly: 16500,
+        label: "Central Boutique 4★ Hotels",
+        description: "Chic townhouses in Kensington, Bloomsbury, or vibrant Covent Garden hotels",
       },
       luxury: {
-        nightly: 580,
-        label: "5★ Mayfair & Westminster Hotels",
-        description: "The Savoy, Claridge's, or The Ritz with world-renowned afternoon tea",
+        nightly: 55000,
+        label: "Historic 5★ Mayfair Luxury",
+        description: "Legendary British luxury at The Savoy, Claridge's, or The Ritz London",
       },
     },
     food: {
       budget: {
-        daily: 28,
-        description: "Borough Market snacks, fish & chip shops, bakery meal deals, and local curry houses",
+        daily: 2800,
+        description: "Borough Market street food, cozy pub roasts, bakery treats, fish & chips counters",
       },
       moderate: {
-        daily: 68,
-        description: "Traditional English gastro-pubs, Indian dining in Dishoom, Italian trattorias",
+        daily: 7000,
+        description: "Classic gastropubs, Soho international bistros, traditional afternoon tea",
       },
       luxury: {
-        daily: 175,
-        description: "Fine dining in Mayfair, high-end afternoon tea, riverside tasting menus",
+        daily: 18500,
+        description: "Michelin-starred dining in Mayfair, Champagne high tea at The Ritz",
       },
     },
     activities: {
       budget: {
-        daily: 15,
-        description: "Free entry to the British Museum, National Gallery, Tate Modern, Royal Parks",
+        daily: 1200,
+        description: "British Museum, National Gallery, Tate Modern, Hyde Park, changing of the guard",
       },
       moderate: {
-        daily: 45,
+        daily: 3800,
         description: "Tower of London, London Eye, Westminster Abbey, Churchill War Rooms",
       },
       luxury: {
-        daily: 135,
-        description: "West End musical premium seats, private Beefeater tour, Thames luxury dining cruise",
+        daily: 12000,
+        description: "West End premium stalls tickets, private Royal palace tour, River Thames private boat",
       },
     },
     transportation: {
       budget: {
-        daily: 10,
-        description: "London Underground (Tube) and double-decker buses using contactless cap",
+        daily: 850,
+        airportRoundTrip: 2500,
+        description: "Oyster card / Contactless daily cap for London Underground (Tube) Zones 1-2",
       },
       moderate: {
-        daily: 22,
-        description: "Daily Tube cap combined with Thames Clipper river bus and occasional Black Cab",
+        daily: 2000,
+        airportRoundTrip: 5500,
+        description: "Tube, iconic red double-decker buses, and occasional black cab ride",
       },
       luxury: {
-        daily: 75,
-        description: "Private executive chauffeured vehicles and private airport transfers",
+        daily: 6500,
+        airportRoundTrip: 14000,
+        description: "Private chauffeured Mercedes-Benz and executive airport transfers",
       },
     },
     dailyTotals: {
-      budget: 113,
-      moderate: 315,
-      luxury: 965,
+      budget: 10400,
+      moderate: 29300,
+      luxury: 92000,
     },
-    highlights: ["Big Ben & Westminster", "Tower of London", "British Museum", "London Eye"],
+    highlights: ["Big Ben & Parliament", "Tower Bridge", "British Museum", "London Eye"],
   },
   {
     id: "tokyo",
     name: "Tokyo",
     country: "Japan",
     region: "Asia",
-    tagline: "Futuristic neon skyscrapers alongside ancient shrines and world-renowned gastronomy.",
-    imageUrl: "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?q=80&w=1074&auto=format&fit=crop",
-    currency: "USD",
+    tagline: "Ultra-modern neon metropolis blended seamlessly with serene ancient shrines.",
+    imageUrl: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?q=80&w=1188&auto=format&fit=crop",
+    currency: "INR",
     flightRange: {
-      min: 650,
-      max: 1350,
-      description: "Round-trip international flight into Haneda (HND) or Narita (NRT)",
+      min: 42000,
+      max: 68000,
+      description: "Round-trip flights per passenger into Haneda (HND) or Narita (NRT)",
     },
     accommodation: {
       budget: {
-        nightly: 42,
-        label: "Capsule Hotels & Business Inns",
-        description: "Immaculate design capsules, manga cafes, or compact business hotels",
+        nightly: 3800,
+        label: "Futuristic Capsule Pods & APA Hotels",
+        description: "Clean, high-tech capsule hotels or compact business hotels in Asakusa / Ueno",
       },
       moderate: {
-        nightly: 145,
-        label: "Comfortable Western & Ryokan Hotels",
-        description: "Modern hotels near Shinjuku, Shibuya, or traditional ryokan in Asakusa",
+        nightly: 12500,
+        label: "3-4★ Shibuya / Shinjuku City Hotels",
+        description: "Modern hotels steps from major railway stations and vibrant entertainment hubs",
       },
       luxury: {
-        nightly: 520,
-        label: "5★ High-Rise Hotels & Luxury Ryokan",
-        description: "Aman Tokyo, Park Hyatt, or Hoshinoya with Mt. Fuji skyline views",
+        nightly: 42000,
+        label: "5★ High-Rise Skyline Suites",
+        description: "Palatial skyline hotels with panoramic Fuji views, luxury onsens, and top spas",
       },
     },
     food: {
       budget: {
-        daily: 22,
-        description: "Ramen shops (Ichiran), conveyor belt sushi, konbini (7-Eleven/Lawson) onigiri",
+        daily: 1800,
+        description: "Ramen ticket bars, conveyor belt sushi, fresh 7-Eleven onigiri, yakitori alleys",
       },
       moderate: {
-        daily: 55,
-        description: "Izakaya dining with draft beers, tonkatsu sets, tempura, wagyu beef spots",
+        daily: 4800,
+        description: "Traditional Izakayas, tonkatsu houses, fresh Tsukiji fish market sashimi sets",
       },
       luxury: {
-        daily: 180,
-        description: "Ginza omakase sushi, Kobe beef teppanyaki, Kaiseki multi-course dinners",
+        daily: 15000,
+        description: "Multi-course Kaiseki, A5 Wagyu teppanyaki, exclusive Michelin-starred omakase",
       },
     },
     activities: {
       budget: {
-        daily: 12,
-        description: "Senso-ji Temple, Meiji Shrine, Shibuya Crossing, Ueno Park strolls",
+        daily: 1000,
+        description: "Sensō-ji Temple, Meiji Shrine, Shibuya Crossing, Ueno Park, historic gardens",
       },
       moderate: {
-        daily: 35,
-        description: "teamLab Planets/Borderless digital art, Tokyo Skytree, Shibuya Sky observation",
+        daily: 3200,
+        description: "teamLab Planets immersive art, Tokyo Skytree, Shibuya Sky observation, tea ceremony",
       },
       luxury: {
-        daily: 120,
-        description: "Private tea ceremony, custom kimono fitting, helicopter night flight over Tokyo",
+        daily: 10500,
+        description: "Private samurai sword experience, VIP sumo tournament seats, private city guide",
       },
     },
     transportation: {
       budget: {
-        daily: 8,
-        description: "Suica / Pasmo IC card for Tokyo Metro and JR Yamanote Line trains",
+        daily: 600,
+        airportRoundTrip: 3000,
+        description: "Tokyo Metro 24/48-hour tourist subway passes and Yamanote loop line",
       },
       moderate: {
-        daily: 18,
-        description: "Tokyo Subway 72-hour tourist pass plus Shinkansen regional short trips",
+        daily: 1500,
+        airportRoundTrip: 5500,
+        description: "Suica / Pasmo IC card for metro, JR trains, plus occasional local taxi",
       },
       luxury: {
-        daily: 65,
-        description: "Private taxi transfers and first-class bullet train reservations",
+        daily: 5500,
+        airportRoundTrip: 18000,
+        description: "Dedicated private executive van with driver and Shinkansen green-car passes",
       },
     },
     dailyTotals: {
-      budget: 84,
-      moderate: 253,
-      luxury: 885,
+      budget: 7200,
+      moderate: 22000,
+      luxury: 73000,
     },
-    highlights: ["Shibuya Crossing", "Senso-ji Temple", "teamLab Planets", "Tokyo Skytree"],
+    highlights: ["Shibuya Sky & Crossing", "Sensō-ji Temple", "teamLab Planets", "Mount Fuji Day Trip"],
   },
   {
     id: "dubai",
     name: "Dubai",
-    country: "UAE",
+    country: "United Arab Emirates",
     region: "Middle East",
-    tagline: "Futuristic desert luxury, monumental architecture, gold souks, and opulent shopping.",
+    tagline: "Futuristic city of soaring skyscrapers, luxury shopping, and golden desert dunes.",
     imageUrl: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 550,
-      max: 1100,
-      description: "Direct round-trip flights into Dubai International Airport (DXB)",
+      min: 18000,
+      max: 32000,
+      description: "Direct round-trip flights per passenger into Dubai International (DXB)",
     },
     accommodation: {
       budget: {
-        nightly: 50,
-        label: "Deira & Old Dubai Hotels",
-        description: "Clean city hotels in Deira, Bur Dubai, or Al Barsha near metro stops",
+        nightly: 4200,
+        label: "Modern City 3★ Hotels",
+        description: "Comfortable city hotels in Deira or Al Barsha near metro stations",
       },
       moderate: {
-        nightly: 165,
-        label: "Dubai Marina & Downtown Hotels",
-        description: "4-star hotels with pools in Dubai Marina, JBR, or Business Bay",
+        nightly: 13500,
+        label: "4★ Downtown & Marina Hotels",
+        description: "Stylish waterfront hotels in Dubai Marina or high-rises near Downtown",
       },
       luxury: {
-        nightly: 590,
-        label: "Palm Jumeirah & Burj Al Arab Stays",
-        description: "Iconic beach resorts on The Palm or ultra-luxury desert oasis pavilions",
+        nightly: 46000,
+        label: "5★ Palm Jumeirah & Beach Resorts",
+        description: "Ultra-luxury resorts like Atlantis The Royal, Jumeirah Al Naseem, or Burj Al Arab",
       },
     },
     food: {
       budget: {
-        daily: 25,
-        description: "Shawarma stalls, Lebanese street cafes, authentic Indian curries in Old Dubai",
+        daily: 1800,
+        description: "Authentic shawarma, Pakistani/Indian grills in Karama, casual food court bites",
       },
       moderate: {
-        daily: 65,
-        description: "Marina waterfront dining, international buffets, modern Middle Eastern bistros",
+        daily: 5200,
+        description: "Marina promenade dining, Lebanese mezze feasts, beach club lunches",
       },
       luxury: {
-        daily: 195,
-        description: "Celebrity chef restaurants (Nobu, Zuma, Gordon Ramsay) with fountain views",
+        daily: 15000,
+        description: "Celebrity chef restaurants (Nobu, Zuma, Gordon Ramsay), rooftop fine dining",
       },
     },
     activities: {
       budget: {
-        daily: 15,
-        description: "Dubai Mall fountains, Dubai Frame exterior, gold & spice souk exploration, Jumeirah beach",
+        daily: 1200,
+        description: "Dubai Frame, Gold and Spice Souks, Abra boat rides on Dubai Creek",
       },
       moderate: {
-        daily: 55,
-        description: "Burj Khalifa 'At the Top' ticket, desert safari with BBQ dinner & dune bashing",
+        daily: 3800,
+        description: "Burj Khalifa At the Top, Desert Safari with BBQ dinner & dune bashing",
       },
       luxury: {
-        daily: 160,
-        description: "Private yacht charter around Marina, Burj Al Arab private tea, desert hot air balloon",
+        daily: 12000,
+        description: "Private luxury yacht charter, helicopter tour of the Palm, VIP desert safari",
       },
     },
     transportation: {
       budget: {
-        daily: 7,
-        description: "Dubai Metro (Nol Card) and abras across Dubai Creek (1 AED per ride)",
+        daily: 650,
+        airportRoundTrip: 2000,
+        description: "Dubai Metro red/green lines with Silver Nol card and air-conditioned buses",
       },
       moderate: {
-        daily: 22,
-        description: "Comfortable Careem / Uber rides and Metro Gold Class cabins",
+        daily: 1800,
+        airportRoundTrip: 3500,
+        description: "Dubai Metro passes combined with Careem / Uber on-demand taxis",
       },
       luxury: {
-        daily: 75,
-        description: "Private luxury chauffeur service (Lexus/Tesla) on demand",
+        daily: 5500,
+        airportRoundTrip: 9000,
+        description: "Private chauffeured luxury sedan / SUV for the duration of the trip",
       },
     },
     dailyTotals: {
-      budget: 97,
-      moderate: 307,
-      luxury: 1020,
+      budget: 7850,
+      moderate: 24300,
+      luxury: 78500,
     },
-    highlights: ["Burj Khalifa", "Dubai Mall & Fountain", "Palm Jumeirah", "Desert Safari"],
+    highlights: ["Burj Khalifa", "The Dubai Mall & Fountains", "Desert Safari", "Palm Jumeirah"],
   },
   {
     id: "rome",
     name: "Rome",
     country: "Italy",
     region: "Europe",
-    tagline: "The Eternal City of ancient gladiators, Renaissance wonders, gelato, and baroque piazzas.",
-    imageUrl: "https://plus.unsplash.com/premium_photo-1675975678457-d70708bf77c8?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    tagline: "The Eternal City: ancient gladiatorial arenas, baroque fountains, and legendary cuisine.",
+    imageUrl: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?q=80&w=1096&auto=format&fit=crop",
+    currency: "INR",
     flightRange: {
-      min: 480,
-      max: 950,
-      description: "Round-trip flights into Rome Fiumicino (FCO)",
+      min: 45000,
+      max: 72000,
+      description: "Round-trip flights per passenger into Leonardo da Vinci-Fiumicino (FCO)",
     },
     accommodation: {
       budget: {
-        nightly: 48,
-        label: "B&Bs & Termini Hostels",
-        description: "Central hostels or cozy guesthouses near Roma Termini station",
+        nightly: 4500,
+        label: "Traditional B&Bs & Guesthouses",
+        description: "Charming B&Bs near Termini station or cozy guesthouses in Prati",
       },
       moderate: {
-        nightly: 150,
+        nightly: 14000,
         label: "Historic Center Boutique Hotels",
-        description: "Boutique hotels near Piazza Navona, Campo de' Fiori, or Trastevere",
+        description: "Characterful boutique hotels near Piazza Navona, Pantheon, or Trastevere",
       },
       luxury: {
-        nightly: 510,
-        label: "5★ Palazzos & Luxury Spas",
-        description: "Grand historic palazzos near the Spanish Steps with private rooftop terraces",
+        nightly: 48000,
+        label: "5★ Heritage Palazzos",
+        description: "Opulent converted Roman palaces with private rooftop gardens and spas",
       },
     },
     food: {
       budget: {
-        daily: 26,
-        description: "Pizza al taglio (by the slice), suppli, paninis, and authentic artisan gelato",
+        daily: 2400,
+        description: "Pizza al taglio, espresso with cornetto, artisanal gelato, crispy supplì",
       },
       moderate: {
-        daily: 60,
-        description: "Trastevere trattorias for carbonara, cacio e pepe, carafes of house wine",
+        daily: 6000,
+        description: "Trastevere trattorias, authentic Cacio e Pepe, Carbonara, house wine carafes",
       },
       luxury: {
-        daily: 165,
-        description: "Fine dining overlooking the Colosseum, gourmet tasting menus, vintage Brunello",
+        daily: 15000,
+        description: "Michelin-starred dining overlooking ancient monuments, fine Italian wine pairings",
       },
     },
     activities: {
       budget: {
-        daily: 16,
-        description: "Pantheon, Trevi Fountain, Spanish Steps, Villa Borghese gardens",
+        daily: 1000,
+        description: "Trevi Fountain, Spanish Steps, Pantheon exterior, Piazza Navona, church art",
       },
       moderate: {
-        daily: 48,
-        description: "Colosseum, Roman Forum & Palatine Hill skip-the-line, Vatican Museums & Sistine Chapel",
+        daily: 3200,
+        description: "Colosseum & Roman Forum skip-the-line, Vatican Museums & Sistine Chapel",
       },
       luxury: {
-        daily: 140,
-        description: "Private after-hours Vatican access, exclusive Colosseum underground night tour",
+        daily: 10000,
+        description: "Exclusive after-hours Vatican access, private chauffeured golf cart historic tour",
       },
     },
     transportation: {
       budget: {
-        daily: 6,
-        description: "Rome Metro & ATAC bus single tickets (€1.50) plus walking historic streets",
+        daily: 600,
+        airportRoundTrip: 2500,
+        description: "Rome Metro lines A/B, public buses, and delightful cobblestone walking",
       },
       moderate: {
-        daily: 18,
-        description: "72-hour transit passes and occasional taxi to Trastevere or Vatican City",
+        daily: 1500,
+        airportRoundTrip: 4500,
+        description: "Daily transit tickets plus occasional city taxis / FreeNow app rides",
       },
       luxury: {
-        daily: 70,
-        description: "Private Mercedes car service and direct airport transfers",
+        daily: 5000,
+        airportRoundTrip: 10000,
+        description: "Private Mercedes sedan transfers and dedicated chauffeur service",
       },
     },
     dailyTotals: {
-      budget: 96,
-      moderate: 276,
-      luxury: 885,
+      budget: 8500,
+      moderate: 24700,
+      luxury: 78000,
     },
     highlights: ["Colosseum", "Vatican City & Sistine Chapel", "Trevi Fountain", "Pantheon"],
   },
@@ -621,77 +648,244 @@ export const POPULAR_DESTINATIONS_PRICING: DestinationPricing[] = [
     region: "Europe",
     tagline: "Majestic snow-capped Alpine peaks, pristine turquoise lakes, and scenic mountain trains.",
     imageUrl: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?q=80&w=1170&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 520,
-      max: 1050,
-      description: "Round-trip flights into Zurich (ZRH) or Geneva (GVA)",
+      min: 50000,
+      max: 85000,
+      description: "Round-trip flights per passenger into Zurich (ZRH) or Geneva (GVA)",
     },
     accommodation: {
       budget: {
-        nightly: 75,
+        nightly: 6500,
         label: "Mountain Hostels & Alpine Cabins",
         description: "Scenic youth hostels in Interlaken or traditional alpine mountain huts",
       },
       moderate: {
-        nightly: 220,
+        nightly: 19000,
         label: "Charming Alpine Chalets & City Hotels",
         description: "Classic Swiss wooden chalets in Grindelwald, Zermatt, or Lucerne",
       },
       luxury: {
-        nightly: 680,
+        nightly: 58000,
         label: "5★ Grand Alpine & Lakefront Spas",
         description: "Luxury resorts with infinity pools facing the Matterhorn or Lake Geneva",
       },
     },
     food: {
       budget: {
-        daily: 38,
+        daily: 3200,
         description: "Supermarket meals (Coop / Migros), bakery sandwiches, traditional Swiss pretzels",
       },
       moderate: {
-        daily: 85,
+        daily: 7500,
         description: "Fondue chalets, raclette bistros, local sausages with rosti, Swiss chocolate",
       },
       luxury: {
-        daily: 210,
+        daily: 18000,
         description: "Gourmet mountain-peak panoramic dining and luxury hotel restaurants",
       },
     },
     activities: {
       budget: {
-        daily: 22,
+        daily: 1800,
         description: "Breathtaking lake strolls, mountain hiking trails, old town exploration",
       },
       moderate: {
-        daily: 75,
+        daily: 6500,
         description: "Jungfraujoch 'Top of Europe' or Gornergrat train, Lake Lucerne paddle steamer",
       },
       luxury: {
-        daily: 190,
+        daily: 16000,
         description: "Private glacier helicopter flight, tandem paragliding over Lauterbrunnen waterfalls",
       },
     },
     transportation: {
       budget: {
-        daily: 25,
+        daily: 2200,
+        airportRoundTrip: 2500,
         description: "Swiss Half Fare Card with regional trains and mountain buses",
       },
       moderate: {
-        daily: 55,
+        daily: 4800,
+        airportRoundTrip: 5000,
         description: "Swiss Travel Pass (unlimited trains, boats, panoramic routes, and museum entries)",
       },
       luxury: {
-        daily: 110,
+        daily: 9500,
+        airportRoundTrip: 12000,
         description: "Glacier Express Excellence Class and private scenic luxury transfers",
       },
     },
     dailyTotals: {
-      budget: 160,
-      moderate: 435,
-      luxury: 1190,
+      budget: 13700,
+      moderate: 37800,
+      luxury: 101500,
     },
     highlights: ["Matterhorn in Zermatt", "Jungfraujoch", "Lake Lucerne", "Lauterbrunnen Valley"],
+  },
+  {
+    id: "goa",
+    name: "Goa",
+    country: "India",
+    region: "India (Domestic)",
+    tagline: "Golden sun-kissed beaches, vibrant coastal shacks, and rich Indo-Portuguese heritage.",
+    imageUrl: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?q=80&w=1074&auto=format&fit=crop",
+    currency: "INR",
+    flightRange: {
+      min: 5500,
+      max: 11000,
+      description: "Round-trip domestic flight per passenger into Dabolim (GOI) or Mopa (GOX)",
+    },
+    accommodation: {
+      budget: {
+        nightly: 1500,
+        label: "Beach Shacks & Backpacker Hostels",
+        description: "Social backpacker hostels or cozy beach huts in Anjuna, Vagator, or Arambol",
+      },
+      moderate: {
+        nightly: 4800,
+        label: "Boutique Heritage Villas & 4★ Resorts",
+        description: "Portuguese-style boutique villas in Assagao or 4★ beachside resorts in Candolim",
+      },
+      luxury: {
+        nightly: 22000,
+        label: "5★ Beachfront Luxury Resorts",
+        description: "World-class beachfront properties: Taj Exotica, W Goa, or Alila Diwa",
+      },
+    },
+    food: {
+      budget: {
+        daily: 800,
+        description: "Authentic Goan fish curry thali, beach shack poi bread, local bakeries",
+      },
+      moderate: {
+        daily: 2200,
+        description: "Trendy Assagao cafes, beach sunset seafood grills, craft cocktail bars",
+      },
+      luxury: {
+        daily: 6500,
+        description: "Chef-driven coastal degustation, fine dining beachfront dining, wine pairings",
+      },
+    },
+    activities: {
+      budget: {
+        daily: 400,
+        description: "Fort Aguada, Chapora Fort, beach exploration, Old Goa churches",
+      },
+      moderate: {
+        daily: 1800,
+        description: "Watersports combo (parasailing, jet ski), Dudhsagar falls safari, spice plantation",
+      },
+      luxury: {
+        daily: 7000,
+        description: "Private sunset yacht cruise on Mandovi river, scuba diving trip to Grand Island",
+      },
+    },
+    transportation: {
+      budget: {
+        daily: 400,
+        airportRoundTrip: 1200,
+        description: "Activa / scooter rental with helmets and fuel",
+      },
+      moderate: {
+        daily: 1400,
+        airportRoundTrip: 2200,
+        description: "Self-drive hatchback or local prepaid taxi rides",
+      },
+      luxury: {
+        daily: 3500,
+        airportRoundTrip: 5000,
+        description: "Dedicated air-conditioned chauffeur-driven Innova / luxury sedan",
+      },
+    },
+    dailyTotals: {
+      budget: 3100,
+      moderate: 10200,
+      luxury: 39000,
+    },
+    highlights: ["Baga & Anjuna Beaches", "Fort Aguada", "Dudhsagar Waterfalls", "Old Goa Churches"],
+  },
+  {
+    id: "jaipur",
+    name: "Jaipur",
+    country: "India",
+    region: "India (Domestic)",
+    tagline: "The Pink City: royal amber forts, regal palaces, and vibrant kaleidoscopic bazaars.",
+    imageUrl: "https://images.unsplash.com/photo-1477587458883-47145ed94245?q=80&w=1170&auto=format&fit=crop",
+    currency: "INR",
+    flightRange: {
+      min: 4500,
+      max: 9000,
+      description: "Round-trip domestic flight or Vande Bharat / Express train per passenger into Jaipur",
+    },
+    accommodation: {
+      budget: {
+        nightly: 1200,
+        label: "Traditional Havelis & Guesthouses",
+        description: "Heritage havelis and friendly guesthouses near the Walled Pink City",
+      },
+      moderate: {
+        nightly: 4200,
+        label: "Heritage Boutique Hotels with Pool",
+        description: "Restored royal mansions with traditional courtyards and rooftop restaurants",
+      },
+      luxury: {
+        nightly: 25000,
+        label: "Palace Hotels & Luxury Suites",
+        description: "Living like royalty at Rambagh Palace, Jai Mahal, or Oberoi Rajvilas",
+      },
+    },
+    food: {
+      budget: {
+        daily: 600,
+        description: "Pyaz Kachori at Rawat, Dal Baati Churma, lassi at Lassiwala, street chaat",
+      },
+      moderate: {
+        daily: 1600,
+        description: "Rooftop heritage restaurants, traditional Rajasthani royal thali dining",
+      },
+      luxury: {
+        daily: 5500,
+        description: "Fine dining in royal palace pavilions with live classical sitar and curated menus",
+      },
+    },
+    activities: {
+      budget: {
+        daily: 400,
+        description: "Hawa Mahal facade, Jal Mahal view, Albert Hall museum, walking Johari Bazaar",
+      },
+      moderate: {
+        daily: 1500,
+        description: "Amber Fort composite ticket, City Palace royal quarters, Nahargarh sunset view",
+      },
+      luxury: {
+        daily: 6500,
+        description: "Private palace curator tour, hot air balloon flight over ancient forts at sunrise",
+      },
+    },
+    transportation: {
+      budget: {
+        daily: 350,
+        airportRoundTrip: 800,
+        description: "E-rickshaws, auto rickshaws, and walking through historic Pink City gates",
+      },
+      moderate: {
+        daily: 1100,
+        airportRoundTrip: 1500,
+        description: "Ola / Uber city rides and full-day air-conditioned auto hire",
+      },
+      luxury: {
+        daily: 2800,
+        airportRoundTrip: 3500,
+        description: "Private air-conditioned sedan with dedicated chauffeur for all sightseeing",
+      },
+    },
+    dailyTotals: {
+      budget: 2550,
+      moderate: 8400,
+      luxury: 39800,
+    },
+    highlights: ["Amber Fort", "Hawa Mahal", "City Palace", "Nahargarh Fort Sunset"],
   },
 ];
 
@@ -706,6 +900,423 @@ export function parseDurationToDays(duration?: string | number): number | null {
   }
   const anyNum = duration.match(/\d+/);
   return anyNum ? parseInt(anyNum[0], 10) : null;
+}
+
+export function parseGroupSizeToCount(groupSize?: string | null): number {
+  if (!groupSize || typeof groupSize !== "string") {
+    // Unspecified or missing group size defaults to a single traveler (1), NEVER defaulting to 2!
+    return 1;
+  }
+
+  const s = groupSize.toLowerCase().trim();
+  if (!s) return 1;
+
+  // 1. Explicit single traveler / solo indicators (including "Solo / Couple" or "Couple / Solo")
+  // "Solo / Couple" represents a solo traveler selection; it must evaluate to 1 traveler, not 2.
+  if (
+    s.includes("solo") ||
+    s.includes("just me") ||
+    s.includes("myself") ||
+    s.includes("single")
+  ) {
+    return 1;
+  }
+
+  // 2. Explicit numeric count in string (e.g. "1 traveler", "2 people", "3 adults", "4 guests")
+  const numMatch = s.match(/(\d+)\s*(people|person|traveler|adult|guest|member)?/i) || s.match(/\d+/);
+  if (numMatch) {
+    const parsed = parseInt(numMatch[1] || numMatch[0], 10);
+    if (!isNaN(parsed) && parsed > 0 && parsed <= 50) {
+      return parsed;
+    }
+  }
+
+  // 3. Explicit couple/pair (only if "solo" was not present)
+  if (
+    s.includes("couple") ||
+    s.includes("partner") ||
+    s.includes("pair") ||
+    s.includes("two")
+  ) {
+    return 2;
+  }
+
+  // 4. Family groups
+  if (s.includes("family")) {
+    return 4;
+  }
+
+  // 5. Friends / Group
+  if (s.includes("friend") || s.includes("group")) {
+    return 3;
+  }
+
+  // 6. Safe baseline: 1 traveler
+  return 1;
+}
+
+export function countItineraryActivities(itinerary: any): {
+  total: number;
+  byDay: Array<{ day: number; count: number; activities: string[] }>;
+} {
+  if (!itinerary || !Array.isArray(itinerary.days)) {
+    return { total: 0, byDay: [] };
+  }
+
+  const byDay = itinerary.days.map((d: any, idx: number) => {
+    const dayNum = typeof d.day === "number" ? d.day : idx + 1;
+    const names: string[] = [];
+
+    if (Array.isArray(d.activities) && d.activities.length > 0) {
+      for (const a of d.activities) {
+        const title = a?.activity || a?.name || a?.title || (typeof a === "string" ? a : "");
+        if (title) names.push(title);
+      }
+    } else {
+      const periods = ["morning", "afternoon", "evening"] as const;
+      for (const p of periods) {
+        const val = d[p];
+        if (val) {
+          const title = typeof val === "string" ? val : val.activity || val.name || val.title;
+          if (title) names.push(title);
+        }
+      }
+    }
+
+    return {
+      day: dayNum,
+      count: names.length,
+      activities: names,
+    };
+  });
+
+  const total = byDay.reduce((sum: number, d: { count: number }) => sum + d.count, 0);
+  return { total, byDay };
+}
+
+export interface ActivityCostEstimate {
+  id?: string;
+  name: string;
+  costPerPerson: number;
+  totalCost: number;
+  isFree: boolean;
+  source: "Known Landmark Benchmark" | "Activity Tier Estimate" | "Free Attraction";
+}
+
+// Estimates realistic INR cost for an individual activity based on landmark benchmarks and destination region
+export function estimateActivityCost(
+  activityName: string,
+  destinationName: string,
+  tier: "budget" | "moderate" | "luxury",
+  travelers: number = 1
+): ActivityCostEstimate {
+  const cleanAct = (activityName || "").toLowerCase().trim();
+  const cleanDest = (destinationName || "").toLowerCase().trim();
+
+  // 1. Explicitly Free Landmark & Neighborhood Checks (No entry fee required)
+  const isExplicitFreeSight =
+    // Free Parisian landmarks & quarters
+    cleanAct.includes("sacre-coeur") ||
+    cleanAct.includes("sacre coeur") ||
+    cleanAct.includes("sacré-cœur") ||
+    cleanAct.includes("notre-dame") ||
+    cleanAct.includes("notre dame") ||
+    cleanAct.includes("montmartre") ||
+    cleanAct.includes("champs-elysees") ||
+    cleanAct.includes("champs-élysées") ||
+    cleanAct.includes("champs elysees") ||
+    cleanAct.includes("trocadero") ||
+    cleanAct.includes("trocadéro") ||
+    cleanAct.includes("tuileries") ||
+    cleanAct.includes("luxembourg") ||
+    cleanAct.includes("le marais") ||
+    cleanAct.includes("latin quarter") ||
+    cleanAct.includes("saint-germain") ||
+    cleanAct.includes("saint germain") ||
+    cleanAct.includes("pont alexandre") ||
+    cleanAct.includes("pont neuf") ||
+    cleanAct.includes("pont des arts") ||
+    cleanAct.includes("champ de mars") ||
+    cleanAct.includes("galeries lafayette") ||
+    cleanAct.includes("pere lachaise") ||
+    cleanAct.includes("père lachaise") ||
+    cleanAct.includes("place des vosges") ||
+    cleanAct.includes("place de la concorde") ||
+    cleanAct.includes("place vendome") ||
+    cleanAct.includes("place vendôme") ||
+    // Free Global landmarks
+    cleanAct.includes("trevi fountain") ||
+    cleanAct.includes("spanish steps") ||
+    cleanAct.includes("piazza navona") ||
+    cleanAct.includes("pantheon exterior") ||
+    cleanAct.includes("central park") ||
+    cleanAct.includes("high line") ||
+    cleanAct.includes("brooklyn bridge") ||
+    cleanAct.includes("times square") ||
+    cleanAct.includes("staten island ferry") ||
+    cleanAct.includes("hyde park") ||
+    cleanAct.includes("changing of the guard") ||
+    cleanAct.includes("shibuya crossing") ||
+    cleanAct.includes("senso-ji") ||
+    cleanAct.includes("sensoji") ||
+    cleanAct.includes("meiji shrine") ||
+    cleanAct.includes("ueno park") ||
+    cleanAct.includes("dubai fountain") ||
+    cleanAct.includes("dubai marina walk") ||
+    cleanAct.includes("gold souk") ||
+    cleanAct.includes("spice souk") ||
+    cleanAct.includes("campuhan ridge") ||
+    cleanAct.includes("seminyak beach") ||
+    cleanAct.includes("kuta beach") ||
+    cleanAct.includes("india gate") ||
+    cleanAct.includes("marine drive");
+
+  const hasPaidOverride =
+    cleanAct.includes("ticket") ||
+    cleanAct.includes("summit") ||
+    cleanAct.includes("museum") ||
+    cleanAct.includes("cruise") ||
+    cleanAct.includes("dinner") ||
+    cleanAct.includes("guided tour") ||
+    cleanAct.includes("cabaret") ||
+    cleanAct.includes("show") ||
+    cleanAct.includes("admission") ||
+    cleanAct.includes("curator") ||
+    cleanAct.includes("sky");
+
+  if (isExplicitFreeSight && !hasPaidOverride) {
+    return {
+      name: activityName,
+      costPerPerson: 0,
+      totalCost: 0,
+      isFree: true,
+      source: "Free Attraction",
+    };
+  }
+
+  // 2. Keyword detection for free attractions (parks, walks, exterior viewing, squares, beaches)
+  const freeKeywords = [
+    "walk",
+    "stroll",
+    "park",
+    "garden",
+    "viewpoint",
+    "rooftop",
+    "square",
+    "piazza",
+    "bridge",
+    "beach",
+    "exterior",
+    "explore",
+    "neighborhood",
+    "window shopping",
+    "bazaar walk",
+    "ghat",
+    "promenade",
+    "free",
+    "church",
+    "cathedral",
+    "basilica",
+    "district",
+    "quarter",
+    "boulevard",
+    "avenue",
+    "plaza",
+    "photo",
+    "lookout",
+    "old town",
+    "historic center",
+    "fountain",
+    "steps",
+    "monument exterior",
+    "parvis",
+    "temple",
+    "shrine",
+    "crossing",
+    "street",
+    "market",
+    "alley",
+    "neon",
+  ];
+
+  const paidExceptions = [
+    "cruise",
+    "ticket",
+    "museum",
+    "summit",
+    "tower",
+    "tour",
+    "safari",
+    "palace",
+    "entry",
+    "show",
+    "ferry",
+    "cable car",
+    "scuba",
+    "diving",
+    "adventure",
+    "dinner",
+    "degustation",
+    "cabaret",
+    "admission",
+    "skip-the-line",
+    "sky",
+    "observation",
+    "teamlab",
+  ];
+
+  const isExplicitlyFree =
+    freeKeywords.some((k) => cleanAct.includes(k)) &&
+    !paidExceptions.some((k) => cleanAct.includes(k));
+
+  if (isExplicitlyFree) {
+    return {
+      name: activityName,
+      costPerPerson: 0,
+      totalCost: 0,
+      isFree: true,
+      source: "Free Attraction",
+    };
+  }
+
+  // 3. Specific landmark benchmarks in INR per person
+  let benchmark: number | null = null;
+
+  if (cleanAct.includes("eiffel tower") || cleanAct.includes("eiffel")) {
+    // Summit elevator is €35 (~₹3,200); 2nd floor lift is €22 (~₹2,000)
+    benchmark = cleanAct.includes("summit") || cleanAct.includes("top") ? 3200 : 2200;
+  } else if (cleanAct.includes("louvre")) {
+    benchmark = 2000; // Louvre entry ticket (€22)
+  } else if (cleanAct.includes("seine") && (cleanAct.includes("cruise") || cleanAct.includes("boat"))) {
+    benchmark = cleanAct.includes("dinner") ? 7500 : 1500; // Seine 1-hour cruise (€16) or gourmet dinner cruise
+  } else if (cleanAct.includes("versailles")) {
+    benchmark = 2400; // Palace & gardens passport (€26)
+  } else if (cleanAct.includes("orsay")) {
+    benchmark = 1600; // Musée d'Orsay ticket (€17)
+  } else if (cleanAct.includes("sainte-chapelle") || cleanAct.includes("sainte chapelle")) {
+    benchmark = 1800; // Sainte-Chapelle stained glass ticket (€20)
+  } else if (cleanAct.includes("arc de triomphe")) {
+    benchmark = 1500; // Rooftop access (€16)
+  } else if (cleanAct.includes("catacombs")) {
+    benchmark = 2600; // Paris Catacombs skip-the-line ticket (€29)
+  } else if (cleanAct.includes("pompidou")) {
+    benchmark = 1500; // Centre Pompidou modern art entry
+  } else if (cleanAct.includes("opera garnier") || cleanAct.includes("palais garnier")) {
+    benchmark = 1500; // Self-guided visit ticket
+  } else if (cleanAct.includes("moulin rouge") || cleanAct.includes("cabaret") || cleanAct.includes("lido")) {
+    benchmark = 11000; // Cabaret show with Champagne
+  } else if (cleanAct.includes("colosseum") || cleanAct.includes("roman forum")) {
+    benchmark = 2200; // Colosseum & Forum combo
+  } else if (cleanAct.includes("vatican") || cleanAct.includes("sistine chapel")) {
+    benchmark = 2500; // Vatican Museums & Sistine Chapel
+  } else if (cleanAct.includes("london eye")) {
+    benchmark = 3800; // Standard ticket
+  } else if (cleanAct.includes("tower of london")) {
+    benchmark = 3500; // Historic palace entry
+  } else if (cleanAct.includes("burj khalifa") || cleanAct.includes("at the top")) {
+    benchmark = 4200; // Level 124+125 ticket
+  } else if (cleanAct.includes("desert safari")) {
+    benchmark = 3500; // 4x4 dune bashing + BBQ dinner
+  } else if (cleanAct.includes("museum of the future")) {
+    benchmark = 3400; // General admission
+  } else if (cleanAct.includes("teamlab")) {
+    benchmark = 2400; // teamLab Planets entry
+  } else if (cleanAct.includes("shibuya sky")) {
+    benchmark = 1500; // Shibuya Sky observation deck
+  } else if (cleanAct.includes("skytree")) {
+    benchmark = 2000; // Tokyo Skytree deck
+  } else if (cleanAct.includes("sumida") || cleanAct.includes("water bus") || (cleanAct.includes("odaiba") && cleanAct.includes("cruise"))) {
+    benchmark = 1200; // Tokyo water bus to Odaiba
+  } else if (cleanAct.includes("grand palace")) {
+    benchmark = 1400; // Bangkok Grand Palace
+  } else if (cleanAct.includes("taj mahal")) {
+    benchmark = cleanDest.includes("india") ? 250 : 1100;
+  } else if (cleanAct.includes("amber fort")) {
+    benchmark = 500;
+  } else if (cleanAct.includes("scuba") || cleanAct.includes("water sports")) {
+    benchmark = 3200;
+  } else if (cleanAct.includes("disney") || cleanAct.includes("universal")) {
+    benchmark = 8500;
+  } else if (cleanAct.includes("broadway")) {
+    benchmark = 10000;
+  } else if (cleanAct.includes("empire state") || cleanAct.includes("summit one")) {
+    benchmark = 4000;
+  }
+
+  if (benchmark !== null) {
+    return {
+      name: activityName,
+      costPerPerson: benchmark,
+      totalCost: benchmark * travelers,
+      isFree: false,
+      source: "Known Landmark Benchmark",
+    };
+  }
+
+  // 4. Fallback per-activity cost based on activity type and region
+  const isDomestic =
+    cleanDest.includes("india") ||
+    cleanDest.includes("goa") ||
+    cleanDest.includes("jaipur") ||
+    cleanDest.includes("kerala") ||
+    cleanDest.includes("manali") ||
+    cleanDest.includes("delhi") ||
+    cleanDest.includes("mumbai");
+
+  const isSouthAsia =
+    cleanDest.includes("bali") ||
+    cleanDest.includes("bangkok") ||
+    cleanDest.includes("thailand") ||
+    cleanDest.includes("indonesia") ||
+    cleanDest.includes("vietnam") ||
+    cleanDest.includes("sri lanka");
+
+  const hasPaidTicketKeywords =
+    cleanAct.includes("museum") ||
+    cleanAct.includes("gallery") ||
+    cleanAct.includes("palace") ||
+    cleanAct.includes("castle") ||
+    cleanAct.includes("exhibition") ||
+    cleanAct.includes("tower") ||
+    cleanAct.includes("entry") ||
+    cleanAct.includes("admission") ||
+    cleanAct.includes("ticket");
+
+  const hasTourKeywords =
+    cleanAct.includes("guided tour") ||
+    cleanAct.includes("workshop") ||
+    cleanAct.includes("cooking class") ||
+    cleanAct.includes("excursion") ||
+    cleanAct.includes("safari") ||
+    cleanAct.includes("adventure") ||
+    cleanAct.includes("boat charter");
+
+  let perPerson = 0;
+  let isFree = false;
+  let source: "Known Landmark Benchmark" | "Activity Tier Estimate" | "Free Attraction" = "Activity Tier Estimate";
+
+  if (hasPaidTicketKeywords) {
+    if (isDomestic) perPerson = 300;
+    else if (isSouthAsia) perPerson = 600;
+    else perPerson = 1600; // European / global museum entry ticket
+  } else if (hasTourKeywords) {
+    if (isDomestic) perPerson = 1200;
+    else if (isSouthAsia) perPerson = 2000;
+    else perPerson = 3200; // Guided tour or experience
+  } else {
+    // General exploration / sight without ticketed keywords is free self-guided sightseeing
+    perPerson = 0;
+    isFree = true;
+    source = "Free Attraction";
+  }
+
+  return {
+    name: activityName,
+    costPerPerson: perPerson,
+    totalCost: perPerson * travelers,
+    isFree,
+    source,
+  };
 }
 
 export function getDestinationPricing(
@@ -727,86 +1338,208 @@ export function getDestinationPricing(
 
   if (found) return found;
 
-  // Custom destination: generate consistent realistic estimates
+  // Custom destination: generate realistic INR estimates based on geographical region
   const cleanName = destinationName.split(",")[0].trim();
   const countryGuess = destinationName.includes(",") ? destinationName.split(",")[1].trim() : "International";
+  const lowerName = destinationName.toLowerCase();
+
+  const isDomestic =
+    lowerName.includes("india") ||
+    lowerName.includes("goa") ||
+    lowerName.includes("jaipur") ||
+    lowerName.includes("kerala") ||
+    lowerName.includes("delhi") ||
+    lowerName.includes("mumbai") ||
+    lowerName.includes("manali") ||
+    lowerName.includes("kashmir") ||
+    lowerName.includes("shimla") ||
+    lowerName.includes("udaipur");
+
+  const isSoutheastAsia =
+    lowerName.includes("thailand") ||
+    lowerName.includes("bali") ||
+    lowerName.includes("vietnam") ||
+    lowerName.includes("singapore") ||
+    lowerName.includes("malaysia") ||
+    lowerName.includes("indonesia") ||
+    lowerName.includes("sri lanka");
+
+  const isEurope =
+    lowerName.includes("france") ||
+    lowerName.includes("italy") ||
+    lowerName.includes("spain") ||
+    lowerName.includes("germany") ||
+    lowerName.includes("uk") ||
+    lowerName.includes("united kingdom") ||
+    lowerName.includes("london") ||
+    lowerName.includes("switzerland") ||
+    lowerName.includes("greece") ||
+    lowerName.includes("netherlands") ||
+    lowerName.includes("amsterdam");
+
+  const isNorthAmerica =
+    lowerName.includes("usa") ||
+    lowerName.includes("united states") ||
+    lowerName.includes("canada") ||
+    lowerName.includes("america");
+
+  // Regional baseline parameters in INR
+  let flightMin = 45000;
+  let flightMax = 75000;
+  let stayBudget = 4500;
+  let stayModerate = 14500;
+  let stayLuxury = 48000;
+  let foodBudget = 2200;
+  let foodModerate = 5800;
+  let foodLuxury = 15000;
+  let actBudget = 1000;
+  let actModerate = 3200;
+  let actLuxury = 10000;
+  let transBudget = 600;
+  let transModerate = 1600;
+  let transLuxury = 5500;
+
+  if (isDomestic) {
+    flightMin = 5000;
+    flightMax = 11000;
+    stayBudget = 1400;
+    stayModerate = 4500;
+    stayLuxury = 22000;
+    foodBudget = 700;
+    foodModerate = 1800;
+    foodLuxury = 6000;
+    actBudget = 400;
+    actModerate = 1500;
+    actLuxury = 6500;
+    transBudget = 350;
+    transModerate = 1200;
+    transLuxury = 3200;
+  } else if (isSoutheastAsia) {
+    flightMin = 20000;
+    flightMax = 36000;
+    stayBudget = 1800;
+    stayModerate = 6000;
+    stayLuxury = 26000;
+    foodBudget = 900;
+    foodModerate = 2500;
+    foodLuxury = 8000;
+    actBudget = 700;
+    actModerate = 2600;
+    actLuxury = 8500;
+    transBudget = 450;
+    transModerate = 1500;
+    transLuxury = 4200;
+  } else if (isNorthAmerica) {
+    flightMin = 65000;
+    flightMax = 110000;
+    stayBudget = 6500;
+    stayModerate = 18500;
+    stayLuxury = 60000;
+    foodBudget = 3000;
+    foodModerate = 8000;
+    foodLuxury = 20000;
+    actBudget = 1400;
+    actModerate = 4200;
+    actLuxury = 13000;
+    transBudget = 750;
+    transModerate = 2000;
+    transLuxury = 6500;
+  } else if (isEurope) {
+    flightMin = 48000;
+    flightMax = 78000;
+    stayBudget = 4800;
+    stayModerate = 15000;
+    stayLuxury = 50000;
+    foodBudget = 2400;
+    foodModerate = 6200;
+    foodLuxury = 16000;
+    actBudget = 1200;
+    actModerate = 3500;
+    actLuxury = 11000;
+    transBudget = 700;
+    transModerate = 1800;
+    transLuxury = 6000;
+  }
 
   return {
     id: cleanName.toLowerCase().replace(/\s+/g, "-"),
     name: cleanName,
     country: countryGuess,
-    region: "Global Destination",
-    tagline: `Curated travel and expense estimates for your unforgettable journey to ${cleanName}.`,
+    region: isDomestic ? "India (Domestic)" : "Global Destination",
+    tagline: `Curated travel and expense estimates in Indian Rupees (₹) for your journey to ${cleanName}.`,
     imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1035&auto=format&fit=crop",
-    currency: "USD",
+    currency: "INR",
     flightRange: {
-      min: 480,
-      max: 1050,
-      description: `Estimated round-trip airfare to ${cleanName} from major hubs`,
+      min: flightMin,
+      max: flightMax,
+      description: `Estimated round-trip airfare per passenger to ${cleanName} from major travel hubs`,
     },
     accommodation: {
       budget: {
-        nightly: 45,
+        nightly: stayBudget,
         label: "Hostels & Budget Stays",
         description: `Affordable guesthouses, clean hostels, and budget-friendly rentals in ${cleanName}`,
       },
       moderate: {
-        nightly: 155,
+        nightly: stayModerate,
         label: "3-4★ Boutique Hotels",
         description: `Comfortable, well-rated boutique hotels situated near city center attractions`,
       },
       luxury: {
-        nightly: 480,
+        nightly: stayLuxury,
         label: "5★ Luxury Hotels & Resorts",
         description: `Premium five-star luxury suites, resorts with full concierge and wellness amenities`,
       },
     },
     food: {
       budget: {
-        daily: 25,
+        daily: foodBudget,
         description: "Local markets, authentic street food stalls, bakeries, and casual quick bites",
       },
       moderate: {
-        daily: 65,
+        daily: foodModerate,
         description: "Sit-down local restaurants, popular cafes, and traditional culinary experiences",
       },
       luxury: {
-        daily: 170,
+        daily: foodLuxury,
         description: "Fine dining establishments, chef tasting menus, and scenic waterfront tables",
       },
     },
     activities: {
       budget: {
-        daily: 15,
+        daily: actBudget,
         description: "Self-guided walking tours, scenic viewpoints, public parks, and historic squares",
       },
       moderate: {
-        daily: 45,
+        daily: actModerate,
         description: "Top museum entrance tickets, popular landmark tours, and guided walking excursions",
       },
       luxury: {
-        daily: 135,
+        daily: actLuxury,
         description: "Private VIP guided tours, exclusive cultural access, and bespoke local experiences",
       },
     },
     transportation: {
       budget: {
-        daily: 8,
+        daily: transBudget,
+        airportRoundTrip: isDomestic ? 1500 : isSoutheastAsia ? 2000 : 3500,
         description: "Public metro, city buses, trams, and enjoyable neighborhood walking",
       },
       moderate: {
-        daily: 20,
+        daily: transModerate,
+        airportRoundTrip: isDomestic ? 2200 : isSoutheastAsia ? 3000 : 5000,
         description: "Local transit passes combined with on-demand rideshare or local taxis",
       },
       luxury: {
-        daily: 70,
+        daily: transLuxury,
+        airportRoundTrip: isDomestic ? 5000 : isSoutheastAsia ? 7500 : 12000,
         description: "Dedicated private chauffeured vehicles and airport transfer service",
       },
     },
     dailyTotals: {
-      budget: 93,
-      moderate: 285,
-      luxury: 855,
+      budget: stayBudget + foodBudget + actBudget + transBudget,
+      moderate: stayModerate + foodModerate + actModerate + transModerate,
+      luxury: stayLuxury + foodLuxury + actLuxury + transLuxury,
     },
     highlights: [`Historic ${cleanName} Center`, "Local Cultural Landmarks", "Scenic Viewpoints", "Culinary Highlights"],
   };
@@ -814,26 +1547,59 @@ export function getDestinationPricing(
 
 export interface TripCostBreakdown {
   days: number;
+  nightsCount?: number;
   isDailyOnly: boolean;
+  currency: "INR";
   flightEstimate: number;
   flightRangeText: string;
+  flightPerPerson?: number;
   stayTotal: number;
   foodTotal: number;
   activitiesTotal: number;
   transportTotal: number;
+  otherTotal: number;
+  groundExpenses?: number;
   dailyTotal: number;
   grandTotal: number;
+  perPersonTotal: number;
   selectedTier: "budget" | "moderate" | "luxury";
+  activitiesCount?: number;
+  perActivityAvg?: number;
+  activitiesByDay?: Array<{ day: number; count: number; activities: string[] }>;
+  activitiesList?: ActivityCostEstimate[];
+  travelers?: number;
+  travelersText?: string;
+  roomsCount?: number;
+  vehiclesCount?: number;
+  stayNightly?: number;
+  foodDaily?: number;
+  transportDaily?: number;
+  airportRoundTripPerVehicle?: number;
+  airportTransferTotal?: number;
+  flightsAvailable?: boolean;
+  stayFormula?: string;
+  foodFormula?: string;
+  transportFormula?: string;
+  flightFormula?: string;
+  activitiesFormula?: string;
+  contingencyFormula?: string;
+  lastCalculatedAt?: number;
 }
 
 export function calculateTripCostBreakdown(
   pricing: DestinationPricing,
   duration?: string | number | null,
-  budgetPreference?: string | null
+  budgetPreference?: string | null,
+  options?: {
+    itinerary?: any;
+    groupSize?: string | null;
+    hotels?: any;
+  }
 ): TripCostBreakdown {
   const days = parseDurationToDays(duration || undefined);
   const isDailyOnly = !days || days <= 0;
   const numDays = days && days > 0 ? days : 1;
+  const nightsCount = isDailyOnly ? 1 : Math.max(1, numDays > 1 ? numDays - 1 : 1);
 
   // Determine budget tier
   let tier: "budget" | "moderate" | "luxury" = "moderate";
@@ -846,32 +1612,158 @@ export function calculateTripCostBreakdown(
     }
   }
 
+  const travelers = parseGroupSizeToCount(options?.groupSize);
+  const roomsCount = Math.max(1, Math.ceil(travelers / 2));
+  const vehiclesCount = Math.max(1, Math.ceil(travelers / 4));
+
   const stayNightly = pricing.accommodation[tier].nightly;
   const foodDaily = pricing.food[tier].daily;
   const activitiesDaily = pricing.activities[tier].daily;
   const transportDaily = pricing.transportation[tier].daily;
 
-  const dailyTotal = stayNightly + foodDaily + activitiesDaily + transportDaily;
-  const flightAvg = Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2);
+  // Itinerary-driven activities cost
+  const itineraryActivities = countItineraryActivities(options?.itinerary);
+  const activitiesBreakdownList: ActivityCostEstimate[] = [];
+  let calculatedActivitiesSum = 0;
 
-  const stayTotal = stayNightly * numDays;
-  const foodTotal = foodDaily * numDays;
-  const activitiesTotal = activitiesDaily * numDays;
-  const transportTotal = transportDaily * numDays;
+  if (itineraryActivities.total > 0 && Array.isArray(options?.itinerary?.days)) {
+    for (const day of options.itinerary.days) {
+      const dayActs = Array.isArray(day?.activities) ? day.activities : [];
+      if (dayActs.length > 0) {
+        for (const a of dayActs) {
+          const actName = a?.activity || a?.name || a?.title || (typeof a === "string" ? a : "");
+          if (actName) {
+            const est = estimateActivityCost(actName, pricing.name, tier, travelers);
+            activitiesBreakdownList.push({
+              ...est,
+              id: a?.id,
+            });
+            calculatedActivitiesSum += est.totalCost;
+          }
+        }
+      } else {
+        const periods = ["morning", "afternoon", "evening"] as const;
+        for (const p of periods) {
+          const val = day?.[p];
+          if (val) {
+            const title = typeof val === "string" ? val : val.activity || val.name || val.title;
+            if (title) {
+              const est = estimateActivityCost(title, pricing.name, tier, travelers);
+              activitiesBreakdownList.push(est);
+              calculatedActivitiesSum += est.totalCost;
+            }
+          }
+        }
+      }
+    }
+  }
 
-  const grandTotal = isDailyOnly ? dailyTotal : flightAvg + dailyTotal * numDays;
+  // If itinerary activities exist, sum their individual realistic estimates; otherwise use daily baseline
+  const activitiesTotal =
+    activitiesBreakdownList.length > 0
+      ? calculatedActivitiesSum
+      : activitiesDaily * numDays * travelers;
+
+  const perActivityAvg =
+    activitiesBreakdownList.length > 0
+      ? Math.round(activitiesTotal / (itineraryActivities.total * travelers))
+      : Math.round(activitiesDaily / 2);
+
+  // Stays: per room per night × nights × rooms
+  const stayTotal = stayNightly * nightsCount * roomsCount;
+
+  // Food: per person per day × days × travelers
+  const foodTotal = foodDaily * numDays * travelers;
+
+  // Local Transportation:
+  // - Daily public transit passes per traveler per day
+  // - Airport cab / transfer round-trip per vehicle (shared by group)
+  const airportRoundTripPerVehicle = pricing.transportation[tier].airportRoundTrip ?? 0;
+  const airportTransferTotal = isDailyOnly ? 0 : airportRoundTripPerVehicle * vehiclesCount;
+  const transitDailyTotal = transportDaily * numDays * travelers;
+  const transportTotal = transitDailyTotal + airportTransferTotal;
+
+  const flightsAvailable = Boolean(
+    pricing.flightRange && (pricing.flightRange.min > 0 || pricing.flightRange.max > 0)
+  );
+  const flightAvg = flightsAvailable
+    ? Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2)
+    : 0;
+  const flightEstimate = flightAvg * travelers;
+
+  // Contingency & incidentals buffer (~5% on total ground costs)
+  const groundExpenses = stayTotal + foodTotal + activitiesTotal + transportTotal;
+  const otherTotal = Math.round(groundExpenses * 0.05);
+
+  const dailyTotal = Math.round(groundExpenses / numDays);
+  const grandTotal = isDailyOnly
+    ? dailyTotal
+    : flightEstimate + groundExpenses + otherTotal;
+
+  const perPersonTotal = Math.round(grandTotal / travelers);
+
+  const flightRangeText = flightsAvailable
+    ? `₹${formatINR(pricing.flightRange.min)} - ₹${formatINR(pricing.flightRange.max)}`
+    : "Price unavailable";
+
+  const stayFormula = `~₹${formatINR(stayNightly)}/night × ${nightsCount} ${nightsCount === 1 ? "night" : "nights"} (${roomsCount} ${roomsCount === 1 ? "room" : "rooms"})`;
+  const foodFormula = `~₹${formatINR(foodDaily)}/day per traveler × ${numDays} ${numDays === 1 ? "day" : "days"} (${travelers} ${travelers === 1 ? "traveler" : "travelers"})`;
+  const transportFormula = airportTransferTotal > 0
+    ? `~₹${formatINR(transportDaily)}/p/day transit × ${travelers}p × ${numDays}d (₹${formatINR(transitDailyTotal)}) + ₹${formatINR(airportRoundTripPerVehicle)} airport transfer round-trip (${vehiclesCount} ${vehiclesCount === 1 ? "cab" : "cabs"})`
+    : `~₹${formatINR(transportDaily)}/p/day transit × ${travelers} traveler${travelers > 1 ? "s" : ""} × ${numDays} day${numDays > 1 ? "s" : ""}`;
+  const flightFormula = flightsAvailable
+    ? `~₹${formatINR(flightAvg)}/traveler (round-trip) × ${travelers} traveler${travelers > 1 ? "s" : ""}`
+    : "Price unavailable";
+  const activitiesFormula = activitiesBreakdownList.length > 0
+    ? `${activitiesBreakdownList.length} scheduled activities itemized (free sights ₹0) × ${travelers} traveler${travelers > 1 ? "s" : ""}`
+    : `~₹${formatINR(activitiesDaily)}/p/day × ${travelers} traveler${travelers > 1 ? "s" : ""} × ${numDays} day${numDays > 1 ? "s" : ""}`;
+  const contingencyFormula = `5% buffer on ground expenses (₹${formatINR(groundExpenses)})`;
 
   return {
     days: numDays,
+    nightsCount,
     isDailyOnly,
-    flightEstimate: flightAvg,
-    flightRangeText: `$${pricing.flightRange.min} - $${pricing.flightRange.max}`,
+    currency: "INR",
+    flightEstimate,
+    flightRangeText,
+    flightPerPerson: flightAvg,
     stayTotal,
     foodTotal,
     activitiesTotal,
     transportTotal,
+    otherTotal,
+    groundExpenses,
     dailyTotal,
     grandTotal,
+    perPersonTotal,
     selectedTier: tier,
+    activitiesCount: itineraryActivities.total,
+    perActivityAvg,
+    activitiesByDay: itineraryActivities.byDay,
+    activitiesList: activitiesBreakdownList,
+    travelers,
+    travelersText:
+      options?.groupSize
+        ? options.groupSize.toLowerCase().includes("solo / couple") || options.groupSize.toLowerCase().includes("couple / solo")
+          ? "Solo Traveler"
+          : options.groupSize
+        : travelers === 1
+          ? "Solo Traveler"
+          : `${travelers} Travelers`,
+    roomsCount,
+    vehiclesCount,
+    stayNightly,
+    foodDaily,
+    transportDaily,
+    airportRoundTripPerVehicle,
+    airportTransferTotal,
+    flightsAvailable,
+    stayFormula,
+    foodFormula,
+    transportFormula,
+    flightFormula,
+    activitiesFormula,
+    contingencyFormula,
+    lastCalculatedAt: Date.now(),
   };
 }
