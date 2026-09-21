@@ -1319,8 +1319,463 @@ export function estimateActivityCost(
   };
 }
 
+export type TravelMode =
+  | "nearby_road_trip"
+  | "domestic_rail_road"
+  | "domestic_flight"
+  | "international_flight";
+
+export interface LocationInfo {
+  name: string;
+  country: string;
+  state?: string;
+  region?: string;
+  isIndia: boolean;
+  coords?: [number, number]; // [lon, lat]
+}
+
+export interface RouteClassification {
+  originName: string;
+  destinationName: string;
+  originCountry: string;
+  destinationCountry: string;
+  isDomestic: boolean;
+  distanceKm: number | null;
+  mode: TravelMode;
+  modeLabel: string;
+  flightsApplicable: boolean;
+  intercityGroundEstimate: number;
+  intercityGroundFormula: string;
+}
+
+export const KNOWN_CITY_LOCATIONS: Record<
+  string,
+  { country: string; state?: string; region?: string; coords: [number, number] }
+> = {
+  // Karnataka
+  hassan: { country: "India", state: "Karnataka", region: "South India", coords: [76.10, 13.01] },
+  mysore: { country: "India", state: "Karnataka", region: "South India", coords: [76.64, 12.30] },
+  mysuru: { country: "India", state: "Karnataka", region: "South India", coords: [76.64, 12.30] },
+  bengaluru: { country: "India", state: "Karnataka", region: "South India", coords: [77.59, 12.97] },
+  bangalore: { country: "India", state: "Karnataka", region: "South India", coords: [77.59, 12.97] },
+  coorg: { country: "India", state: "Karnataka", region: "South India", coords: [75.74, 12.42] },
+  madikeri: { country: "India", state: "Karnataka", region: "South India", coords: [75.74, 12.42] },
+  kodagu: { country: "India", state: "Karnataka", region: "South India", coords: [75.74, 12.42] },
+  chikmagalur: { country: "India", state: "Karnataka", region: "South India", coords: [75.77, 13.32] },
+  chikkamagaluru: { country: "India", state: "Karnataka", region: "South India", coords: [75.77, 13.32] },
+  mangalore: { country: "India", state: "Karnataka", region: "South India", coords: [74.86, 12.91] },
+  mangaluru: { country: "India", state: "Karnataka", region: "South India", coords: [74.86, 12.91] },
+  udupi: { country: "India", state: "Karnataka", region: "South India", coords: [74.74, 13.34] },
+  hampi: { country: "India", state: "Karnataka", region: "South India", coords: [76.46, 15.33] },
+  gokarna: { country: "India", state: "Karnataka", region: "South India", coords: [74.32, 14.54] },
+  belur: { country: "India", state: "Karnataka", region: "South India", coords: [75.86, 13.16] },
+  halebidu: { country: "India", state: "Karnataka", region: "South India", coords: [75.99, 13.21] },
+  hubli: { country: "India", state: "Karnataka", region: "South India", coords: [75.12, 15.36] },
+  dharwad: { country: "India", state: "Karnataka", region: "South India", coords: [75.00, 15.45] },
+  shivamogga: { country: "India", state: "Karnataka", region: "South India", coords: [75.57, 13.93] },
+  shimoga: { country: "India", state: "Karnataka", region: "South India", coords: [75.57, 13.93] },
+
+  // Tamil Nadu & Puducherry
+  ooty: { country: "India", state: "Tamil Nadu", region: "South India", coords: [76.70, 11.41] },
+  udhagamandalam: { country: "India", state: "Tamil Nadu", region: "South India", coords: [76.70, 11.41] },
+  coonoor: { country: "India", state: "Tamil Nadu", region: "South India", coords: [76.80, 11.35] },
+  kodaikanal: { country: "India", state: "Tamil Nadu", region: "South India", coords: [77.49, 10.24] },
+  chennai: { country: "India", state: "Tamil Nadu", region: "South India", coords: [80.27, 13.08] },
+  madras: { country: "India", state: "Tamil Nadu", region: "South India", coords: [80.27, 13.08] },
+  coimbatore: { country: "India", state: "Tamil Nadu", region: "South India", coords: [76.96, 11.02] },
+  madurai: { country: "India", state: "Tamil Nadu", region: "South India", coords: [78.12, 9.93] },
+  pondicherry: { country: "India", state: "Puducherry", region: "South India", coords: [79.81, 11.94] },
+  puducherry: { country: "India", state: "Puducherry", region: "South India", coords: [79.81, 11.94] },
+  kanyakumari: { country: "India", state: "Tamil Nadu", region: "South India", coords: [77.54, 8.08] },
+  rameswaram: { country: "India", state: "Tamil Nadu", region: "South India", coords: [79.31, 9.29] },
+
+  // Kerala
+  kochi: { country: "India", state: "Kerala", region: "South India", coords: [76.27, 9.93] },
+  cochin: { country: "India", state: "Kerala", region: "South India", coords: [76.27, 9.93] },
+  munnar: { country: "India", state: "Kerala", region: "South India", coords: [77.06, 10.09] },
+  wayanad: { country: "India", state: "Kerala", region: "South India", coords: [76.13, 11.68] },
+  alleppey: { country: "India", state: "Kerala", region: "South India", coords: [76.33, 9.49] },
+  alappuzha: { country: "India", state: "Kerala", region: "South India", coords: [76.33, 9.49] },
+  trivandrum: { country: "India", state: "Kerala", region: "South India", coords: [76.94, 8.52] },
+  thiruvananthapuram: { country: "India", state: "Kerala", region: "South India", coords: [76.94, 8.52] },
+  varkala: { country: "India", state: "Kerala", region: "South India", coords: [76.72, 8.74] },
+  thekkady: { country: "India", state: "Kerala", region: "South India", coords: [77.17, 9.60] },
+
+  // Goa & Maharashtra
+  goa: { country: "India", state: "Goa", region: "West India", coords: [73.83, 15.50] },
+  panaji: { country: "India", state: "Goa", region: "West India", coords: [73.83, 15.50] },
+  mumbai: { country: "India", state: "Maharashtra", region: "West India", coords: [72.88, 19.08] },
+  bombay: { country: "India", state: "Maharashtra", region: "West India", coords: [72.88, 19.08] },
+  pune: { country: "India", state: "Maharashtra", region: "West India", coords: [73.86, 18.52] },
+  lonavala: { country: "India", state: "Maharashtra", region: "West India", coords: [73.41, 18.75] },
+  mahabaleshwar: { country: "India", state: "Maharashtra", region: "West India", coords: [73.66, 17.92] },
+  alibaug: { country: "India", state: "Maharashtra", region: "West India", coords: [72.87, 18.64] },
+  shirdi: { country: "India", state: "Maharashtra", region: "West India", coords: [74.48, 19.77] },
+  nashik: { country: "India", state: "Maharashtra", region: "West India", coords: [73.79, 19.99] },
+  nagpur: { country: "India", state: "Maharashtra", region: "West India", coords: [79.09, 21.15] },
+
+  // Andhra & Telangana
+  hyderabad: { country: "India", state: "Telangana", region: "South India", coords: [78.49, 17.38] },
+  visakhapatnam: { country: "India", state: "Andhra Pradesh", region: "South India", coords: [83.22, 17.69] },
+  vizag: { country: "India", state: "Andhra Pradesh", region: "South India", coords: [83.22, 17.69] },
+  tirupati: { country: "India", state: "Andhra Pradesh", region: "South India", coords: [79.42, 13.63] },
+  vijayawada: { country: "India", state: "Andhra Pradesh", region: "South India", coords: [80.65, 16.51] },
+
+  // North & Central India
+  delhi: { country: "India", state: "Delhi", region: "North India", coords: [77.21, 28.61] },
+  "new delhi": { country: "India", state: "Delhi", region: "North India", coords: [77.21, 28.61] },
+  gurgaon: { country: "India", state: "Haryana", region: "North India", coords: [77.03, 28.46] },
+  gurugram: { country: "India", state: "Haryana", region: "North India", coords: [77.03, 28.46] },
+  noida: { country: "India", state: "Uttar Pradesh", region: "North India", coords: [77.39, 28.54] },
+  agra: { country: "India", state: "Uttar Pradesh", region: "North India", coords: [78.01, 27.18] },
+  jaipur: { country: "India", state: "Rajasthan", region: "North India", coords: [75.79, 26.91] },
+  udaipur: { country: "India", state: "Rajasthan", region: "North India", coords: [73.71, 24.59] },
+  jodhpur: { country: "India", state: "Rajasthan", region: "North India", coords: [73.02, 26.24] },
+  jaisalmer: { country: "India", state: "Rajasthan", region: "North India", coords: [70.92, 26.92] },
+  pushkar: { country: "India", state: "Rajasthan", region: "North India", coords: [74.55, 26.49] },
+  varanasi: { country: "India", state: "Uttar Pradesh", region: "North India", coords: [82.97, 25.32] },
+  lucknow: { country: "India", state: "Uttar Pradesh", region: "North India", coords: [80.95, 26.85] },
+  ayodhya: { country: "India", state: "Uttar Pradesh", region: "North India", coords: [82.20, 26.80] },
+  rishikesh: { country: "India", state: "Uttarakhand", region: "North India", coords: [78.27, 30.09] },
+  haridwar: { country: "India", state: "Uttarakhand", region: "North India", coords: [78.16, 29.95] },
+  dehradun: { country: "India", state: "Uttarakhand", region: "North India", coords: [78.03, 30.32] },
+  mussoorie: { country: "India", state: "Uttarakhand", region: "North India", coords: [78.08, 30.46] },
+  nainital: { country: "India", state: "Uttarakhand", region: "North India", coords: [79.46, 29.39] },
+  shimla: { country: "India", state: "Himachal Pradesh", region: "North India", coords: [77.17, 31.10] },
+  manali: { country: "India", state: "Himachal Pradesh", region: "North India", coords: [77.19, 32.24] },
+  dharamshala: { country: "India", state: "Himachal Pradesh", region: "North India", coords: [76.32, 32.22] },
+  kasol: { country: "India", state: "Himachal Pradesh", region: "North India", coords: [77.31, 32.01] },
+  srinagar: { country: "India", state: "Jammu and Kashmir", region: "North India", coords: [74.80, 34.08] },
+  gulmarg: { country: "India", state: "Jammu and Kashmir", region: "North India", coords: [74.38, 34.05] },
+  leh: { country: "India", state: "Ladakh", region: "North India", coords: [77.58, 34.15] },
+  ladakh: { country: "India", state: "Ladakh", region: "North India", coords: [77.58, 34.15] },
+  amritsar: { country: "India", state: "Punjab", region: "North India", coords: [74.87, 31.63] },
+  chandigarh: { country: "India", state: "Chandigarh", region: "North India", coords: [76.78, 30.73] },
+
+  // East & Northeast
+  kolkata: { country: "India", state: "West Bengal", region: "East India", coords: [88.36, 22.57] },
+  calcutta: { country: "India", state: "West Bengal", region: "East India", coords: [88.36, 22.57] },
+  darjeeling: { country: "India", state: "West Bengal", region: "East India", coords: [88.26, 27.04] },
+  gangtok: { country: "India", state: "Sikkim", region: "East India", coords: [88.61, 27.33] },
+  puri: { country: "India", state: "Odisha", region: "East India", coords: [85.82, 19.81] },
+  bhubaneswar: { country: "India", state: "Odisha", region: "East India", coords: [85.82, 20.30] },
+  shillong: { country: "India", state: "Meghalaya", region: "Northeast India", coords: [91.89, 25.58] },
+  guwahati: { country: "India", state: "Assam", region: "Northeast India", coords: [91.74, 26.14] },
+
+  // Global Destinations
+  paris: { country: "France", region: "Europe", coords: [2.35, 48.86] },
+  london: { country: "United Kingdom", region: "Europe", coords: [-0.13, 51.51] },
+  tokyo: { country: "Japan", region: "East Asia", coords: [139.65, 35.68] },
+  bali: { country: "Indonesia", region: "Southeast Asia", coords: [115.22, -8.67] },
+  denpasar: { country: "Indonesia", region: "Southeast Asia", coords: [115.22, -8.67] },
+  dubai: { country: "United Arab Emirates", region: "Middle East", coords: [55.27, 25.20] },
+  singapore: { country: "Singapore", region: "Southeast Asia", coords: [103.82, 1.35] },
+  bangkok: { country: "Thailand", region: "Southeast Asia", coords: [100.50, 13.76] },
+  phuket: { country: "Thailand", region: "Southeast Asia", coords: [98.39, 7.89] },
+  rome: { country: "Italy", region: "Europe", coords: [12.50, 41.90] },
+  "new york": { country: "United States", region: "North America", coords: [-74.01, 40.71] },
+  switzerland: { country: "Switzerland", region: "Europe", coords: [8.54, 47.38] },
+  zurich: { country: "Switzerland", region: "Europe", coords: [8.54, 47.38] },
+  amsterdam: { country: "Netherlands", region: "Europe", coords: [4.90, 52.37] },
+  barcelona: { country: "Spain", region: "Europe", coords: [2.17, 41.39] },
+  sydney: { country: "Australia", region: "Oceania", coords: [151.21, -33.87] },
+  "kuala lumpur": { country: "Malaysia", region: "Southeast Asia", coords: [101.69, 3.14] },
+  vietnam: { country: "Vietnam", region: "Southeast Asia", coords: [105.83, 21.03] },
+};
+
+export const INDIAN_STATES: Record<string, string> = {
+  karnataka: "Karnataka",
+  "tamil nadu": "Tamil Nadu",
+  kerala: "Kerala",
+  "andhra pradesh": "Andhra Pradesh",
+  telangana: "Telangana",
+  maharashtra: "Maharashtra",
+  goa: "Goa",
+  gujarat: "Gujarat",
+  rajasthan: "Rajasthan",
+  punjab: "Punjab",
+  haryana: "Haryana",
+  "himachal pradesh": "Himachal Pradesh",
+  uttarakhand: "Uttarakhand",
+  "uttar pradesh": "Uttar Pradesh",
+  bihar: "Bihar",
+  "west bengal": "West Bengal",
+  odisha: "Odisha",
+  "madhya pradesh": "Madhya Pradesh",
+  chhattisgarh: "Chhattisgarh",
+  jharkhand: "Jharkhand",
+  assam: "Assam",
+  sikkim: "Sikkim",
+  meghalaya: "Meghalaya",
+  "arunachal pradesh": "Arunachal Pradesh",
+  nagaland: "Nagaland",
+  manipur: "Manipur",
+  mizoram: "Mizoram",
+  tripura: "Tripura",
+  "jammu and kashmir": "Jammu and Kashmir",
+  "jammu & kashmir": "Jammu and Kashmir",
+  kashmir: "Jammu and Kashmir",
+  ladakh: "Ladakh",
+  delhi: "Delhi",
+  "new delhi": "Delhi",
+  chandigarh: "Chandigarh",
+  puducherry: "Puducherry",
+  pondicherry: "Puducherry",
+  andaman: "Andaman and Nicobar",
+  lakshadweep: "Lakshadweep",
+};
+
+export function parseLocation(rawLocation?: string | null): LocationInfo {
+  if (!rawLocation || !rawLocation.trim()) {
+    return {
+      name: "Bengaluru",
+      country: "India",
+      state: "Karnataka",
+      region: "South India",
+      isIndia: true,
+      coords: [77.59, 12.97],
+    };
+  }
+
+  const clean = rawLocation.trim();
+  const lower = clean.toLowerCase();
+  const parts = clean.split(",").map((p) => p.trim());
+  const primaryName = parts[0];
+  const secondaryName = parts[1] || "";
+  const primaryLower = primaryName.toLowerCase();
+
+  // 1. Direct match in KNOWN_CITY_LOCATIONS
+  for (const [key, val] of Object.entries(KNOWN_CITY_LOCATIONS)) {
+    if (primaryLower === key || lower.includes(key) || key.includes(primaryLower)) {
+      return {
+        name: primaryName,
+        country: val.country,
+        state: val.state,
+        region: val.region,
+        isIndia: val.country === "India",
+        coords: val.coords,
+      };
+    }
+  }
+
+  // 2. Check if secondary part or whole string matches an Indian State
+  for (const [stateKey, stateVal] of Object.entries(INDIAN_STATES)) {
+    if (lower.includes(stateKey)) {
+      return {
+        name: primaryName,
+        country: "India",
+        state: stateVal,
+        region: "India",
+        isIndia: true,
+      };
+    }
+  }
+
+  // 3. Check explicit "india" / "bharat"
+  if (lower.includes("india") || lower.includes("bharat")) {
+    return {
+      name: primaryName,
+      country: "India",
+      region: "India",
+      isIndia: true,
+    };
+  }
+
+  // 4. Check popular destinations pricing match
+  const pop = POPULAR_DESTINATIONS_PRICING.find(
+    (p) => p.name.toLowerCase() === primaryLower || lower.includes(p.name.toLowerCase())
+  );
+  if (pop) {
+    return {
+      name: pop.name,
+      country: pop.country,
+      region: pop.region,
+      isIndia: pop.country === "India",
+    };
+  }
+
+  // 5. Check known international countries
+  const knownCountries: Record<string, string> = {
+    france: "France",
+    japan: "Japan",
+    italy: "Italy",
+    germany: "Germany",
+    spain: "Spain",
+    uk: "United Kingdom",
+    "united kingdom": "United Kingdom",
+    usa: "United States",
+    "united states": "United States",
+    america: "United States",
+    indonesia: "Indonesia",
+    thailand: "Thailand",
+    singapore: "Singapore",
+    malaysia: "Malaysia",
+    uae: "United Arab Emirates",
+    dubai: "United Arab Emirates",
+    switzerland: "Switzerland",
+    australia: "Australia",
+    canada: "Canada",
+    greece: "Greece",
+    turkey: "Turkey",
+    vietnam: "Vietnam",
+    "sri lanka": "Sri Lanka",
+  };
+  for (const [ckey, cval] of Object.entries(knownCountries)) {
+    if (lower.includes(ckey)) {
+      return {
+        name: primaryName,
+        country: cval,
+        region: "International",
+        isIndia: false,
+      };
+    }
+  }
+
+  // 6. If secondary name exists
+  if (secondaryName) {
+    return {
+      name: primaryName,
+      country: secondaryName,
+      region: "International",
+      isIndia: false,
+    };
+  }
+
+  // Default fallback
+  return {
+    name: primaryName,
+    country: "International",
+    region: "International",
+    isIndia: false,
+  };
+}
+
+export function calculateDistanceKm(
+  coord1?: [number, number] | null,
+  coord2?: [number, number] | null
+): number | null {
+  if (!coord1 || !coord2) return null;
+  const [lon1, lat1] = coord1;
+  const [lon2, lat2] = coord2;
+  const R = 6371; // Earth radius in km
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c);
+}
+
+export function classifyRouteTravelMode(
+  originInput?: string | null,
+  destInput?: string | null,
+  customCoords?: [number, number] | null
+): RouteClassification {
+  const originLoc = parseLocation(originInput || "Bengaluru");
+  const destLoc = parseLocation(destInput || "Mysore");
+
+  const isDomestic = originLoc.country.toLowerCase() === destLoc.country.toLowerCase();
+  const destCoords = customCoords || destLoc.coords;
+  const directDistance = calculateDistanceKm(originLoc.coords, destCoords);
+
+  // Road/rail factor (~1.15x great-circle distance)
+  let distanceKm: number | null = directDistance !== null ? Math.round(directDistance * 1.15) : null;
+
+  if (!isDomestic) {
+    return {
+      originName: originLoc.name,
+      destinationName: destLoc.name,
+      originCountry: originLoc.country,
+      destinationCountry: destLoc.country,
+      isDomestic: false,
+      distanceKm,
+      mode: "international_flight",
+      modeLabel: "International Flight",
+      flightsApplicable: true,
+      intercityGroundEstimate: 0,
+      intercityGroundFormula: "International air travel route",
+    };
+  }
+
+  // Same country (domestic):
+  const isSameState = Boolean(
+    originLoc.state &&
+    destLoc.state &&
+    originLoc.state.toLowerCase() === destLoc.state.toLowerCase()
+  );
+
+  // If distanceKm is not available via coordinates:
+  if (distanceKm === null) {
+    if (isSameState) {
+      distanceKm = 140;
+    } else {
+      distanceKm = 900;
+    }
+  }
+
+  // 1. Nearby road / ground trip (< 350 km, or same state short trip)
+  if (distanceKm <= 350 || (isSameState && distanceKm <= 400)) {
+    const roundTripKm = distanceKm * 2;
+    const estCab = Math.max(2000, Math.round(roundTripKm * 12));
+
+    return {
+      originName: originLoc.name,
+      destinationName: destLoc.name,
+      originCountry: originLoc.country,
+      destinationCountry: destLoc.country,
+      isDomestic: true,
+      distanceKm,
+      mode: "nearby_road_trip",
+      modeLabel: "Nearby Road / Ground Trip",
+      flightsApplicable: false,
+      intercityGroundEstimate: estCab,
+      intercityGroundFormula: `Round-trip intercity road transport (~${roundTripKm} km round-trip cab/car/bus)`,
+    };
+  }
+
+  // 2. Domestic rail / road trip (350 - 700 km, e.g. Bengaluru → Goa)
+  if (distanceKm <= 700) {
+    const roundTripKm = distanceKm * 2;
+    const estTransit = Math.max(3800, Math.round(roundTripKm * 9));
+
+    return {
+      originName: originLoc.name,
+      destinationName: destLoc.name,
+      originCountry: originLoc.country,
+      destinationCountry: destLoc.country,
+      isDomestic: true,
+      distanceKm,
+      mode: "domestic_rail_road",
+      modeLabel: "Domestic Rail / Road Trip",
+      flightsApplicable: false,
+      intercityGroundEstimate: estTransit,
+      intercityGroundFormula: `Round-trip intercity rail / road travel (~${roundTripKm} km)`,
+    };
+  }
+
+  // 3. Domestic flight (> 700 km, e.g. Bengaluru → Delhi)
+  return {
+    originName: originLoc.name,
+    destinationName: destLoc.name,
+    originCountry: originLoc.country,
+    destinationCountry: destLoc.country,
+    isDomestic: true,
+    distanceKm,
+    mode: "domestic_flight",
+    modeLabel: "Domestic Flight",
+    flightsApplicable: true,
+    intercityGroundEstimate: 0,
+    intercityGroundFormula: "Domestic flight route",
+  };
+}
+
 export function getDestinationPricing(
-  destinationName?: string | null
+  destinationName?: string | null,
+  originName?: string | null
 ): DestinationPricing {
   if (!destinationName || !destinationName.trim()) {
     return POPULAR_DESTINATIONS_PRICING[0];
@@ -1330,30 +1785,19 @@ export function getDestinationPricing(
 
   // Try exact or partial match with popular destinations
   const found = POPULAR_DESTINATIONS_PRICING.find((d) => {
-    const nameMatch = d.name.toLowerCase().includes(query) || query.includes(d.name.toLowerCase());
-    const countryMatch = d.country.toLowerCase().includes(query) || query.includes(d.country.toLowerCase());
+    const nameMatch = d.name.toLowerCase() === query || query.includes(d.name.toLowerCase());
     const idMatch = d.id.toLowerCase() === query;
-    return nameMatch || countryMatch || idMatch;
+    return nameMatch || idMatch;
   });
 
   if (found) return found;
 
-  // Custom destination: generate realistic INR estimates based on geographical region
-  const cleanName = destinationName.split(",")[0].trim();
-  const countryGuess = destinationName.includes(",") ? destinationName.split(",")[1].trim() : "International";
+  // Custom destination: parse geographical location accurately
+  const loc = parseLocation(destinationName);
+  const cleanName = loc.name;
+  const isDomestic = loc.isIndia;
+  const country = loc.country;
   const lowerName = destinationName.toLowerCase();
-
-  const isDomestic =
-    lowerName.includes("india") ||
-    lowerName.includes("goa") ||
-    lowerName.includes("jaipur") ||
-    lowerName.includes("kerala") ||
-    lowerName.includes("delhi") ||
-    lowerName.includes("mumbai") ||
-    lowerName.includes("manali") ||
-    lowerName.includes("kashmir") ||
-    lowerName.includes("shimla") ||
-    lowerName.includes("udaipur");
 
   const isSoutheastAsia =
     lowerName.includes("thailand") ||
@@ -1464,15 +1908,17 @@ export function getDestinationPricing(
   return {
     id: cleanName.toLowerCase().replace(/\s+/g, "-"),
     name: cleanName,
-    country: countryGuess,
-    region: isDomestic ? "India (Domestic)" : "Global Destination",
+    country: country,
+    region: isDomestic ? "India (Domestic)" : (loc.region || "Global Destination"),
     tagline: `Curated travel and expense estimates in Indian Rupees (₹) for your journey to ${cleanName}.`,
     imageUrl: "https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=1035&auto=format&fit=crop",
     currency: "INR",
     flightRange: {
       min: flightMin,
       max: flightMax,
-      description: `Estimated round-trip airfare per passenger to ${cleanName} from major travel hubs`,
+      description: isDomestic
+        ? `Typical domestic return flight into ${cleanName} from major Indian hubs`
+        : `Estimated round-trip airfare per passenger to ${cleanName} from major travel hubs`,
     },
     accommodation: {
       budget: {
@@ -1553,6 +1999,16 @@ export interface TripCostBreakdown {
   flightEstimate: number;
   flightRangeText: string;
   flightPerPerson?: number;
+  flightsAvailable?: boolean;
+  flightsApplicable?: boolean;
+  travelMode?: TravelMode;
+  travelModeLabel?: string;
+  intercityTransportTotal?: number;
+  origin?: string;
+  destination?: string;
+  originCountry?: string;
+  destinationCountry?: string;
+  distanceKm?: number | null;
   stayTotal: number;
   foodTotal: number;
   activitiesTotal: number;
@@ -1576,7 +2032,6 @@ export interface TripCostBreakdown {
   transportDaily?: number;
   airportRoundTripPerVehicle?: number;
   airportTransferTotal?: number;
-  flightsAvailable?: boolean;
   stayFormula?: string;
   foodFormula?: string;
   transportFormula?: string;
@@ -1594,6 +2049,10 @@ export function calculateTripCostBreakdown(
     itinerary?: any;
     groupSize?: string | null;
     hotels?: any;
+    origin?: string | null;
+    destination?: string | null;
+    tripTitle?: string | null;
+    coordinates?: [number, number] | null;
   }
 ): TripCostBreakdown {
   const days = parseDurationToDays(duration || undefined);
@@ -1620,6 +2079,23 @@ export function calculateTripCostBreakdown(
   const foodDaily = pricing.food[tier].daily;
   const activitiesDaily = pricing.activities[tier].daily;
   const transportDaily = pricing.transportation[tier].daily;
+
+  // Extract origin and destination
+  let rawOrigin = options?.origin || (options?.itinerary as any)?.source || (options?.itinerary as any)?.origin;
+  if (!rawOrigin && options?.tripTitle) {
+    const fromMatch = options.tripTitle.match(/(?:from)\s+([a-zA-Z\s]+?)\s+(?:to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+on|\s*[-–|]|$)/i);
+    if (fromMatch) {
+      rawOrigin = fromMatch[1].trim();
+    } else {
+      const toMatch = options.tripTitle.match(/^([a-zA-Z\s]+?)\s+(?:to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+on|\s*[-–|]|$)/i);
+      if (toMatch) {
+        rawOrigin = toMatch[1].trim();
+      }
+    }
+  }
+  const rawDest = options?.destination || pricing.name;
+  const customCoords = options?.coordinates || (pricing as any).coordinates;
+  const route = classifyRouteTravelMode(rawOrigin, rawDest, customCoords);
 
   // Itinerary-driven activities cost
   const itineraryActivities = countItineraryActivities(options?.itinerary);
@@ -1675,21 +2151,34 @@ export function calculateTripCostBreakdown(
   // Food: per person per day × days × travelers
   const foodTotal = foodDaily * numDays * travelers;
 
-  // Local Transportation:
+  // Transportation:
   // - Daily public transit passes per traveler per day
-  // - Airport cab / transfer round-trip per vehicle (shared by group)
-  const airportRoundTripPerVehicle = pricing.transportation[tier].airportRoundTrip ?? 0;
-  const airportTransferTotal = isDailyOnly ? 0 : airportRoundTripPerVehicle * vehiclesCount;
+  // - If flights applicable: airport cab / transfer round-trip per vehicle (shared by group)
+  // - If road/rail trip: intercity round-trip transport between origin and destination
   const transitDailyTotal = transportDaily * numDays * travelers;
-  const transportTotal = transitDailyTotal + airportTransferTotal;
+  let airportTransferTotal = 0;
+  let intercityGroundTotal = 0;
+
+  if (route.flightsApplicable) {
+    const airportRoundTripPerVehicle = pricing.transportation[tier].airportRoundTrip ?? 0;
+    airportTransferTotal = isDailyOnly ? 0 : airportRoundTripPerVehicle * vehiclesCount;
+  } else {
+    // Intercity ground transit for road / rail trips
+    const tierMultiplier = tier === "budget" ? 0.7 : tier === "luxury" ? 1.6 : 1.0;
+    intercityGroundTotal = Math.round(route.intercityGroundEstimate * tierMultiplier * vehiclesCount);
+  }
+
+  const transportTotal = transitDailyTotal + airportTransferTotal + intercityGroundTotal;
 
   const flightsAvailable = Boolean(
-    pricing.flightRange && (pricing.flightRange.min > 0 || pricing.flightRange.max > 0)
+    route.flightsApplicable &&
+    pricing.flightRange &&
+    (pricing.flightRange.min > 0 || pricing.flightRange.max > 0)
   );
   const flightAvg = flightsAvailable
     ? Math.round((pricing.flightRange.min + pricing.flightRange.max) / 2)
     : 0;
-  const flightEstimate = flightAvg * travelers;
+  const flightEstimate = route.flightsApplicable ? flightAvg * travelers : 0;
 
   // Contingency & incidentals buffer (~5% on total ground costs)
   const groundExpenses = stayTotal + foodTotal + activitiesTotal + transportTotal;
@@ -1702,18 +2191,27 @@ export function calculateTripCostBreakdown(
 
   const perPersonTotal = Math.round(grandTotal / travelers);
 
-  const flightRangeText = flightsAvailable
+  const flightRangeText = !route.flightsApplicable
+    ? "Not applicable"
+    : flightsAvailable
     ? `₹${formatINR(pricing.flightRange.min)} - ₹${formatINR(pricing.flightRange.max)}`
     : "Price unavailable";
 
   const stayFormula = `~₹${formatINR(stayNightly)}/night × ${nightsCount} ${nightsCount === 1 ? "night" : "nights"} (${roomsCount} ${roomsCount === 1 ? "room" : "rooms"})`;
   const foodFormula = `~₹${formatINR(foodDaily)}/day per traveler × ${numDays} ${numDays === 1 ? "day" : "days"} (${travelers} ${travelers === 1 ? "traveler" : "travelers"})`;
-  const transportFormula = airportTransferTotal > 0
-    ? `~₹${formatINR(transportDaily)}/p/day transit × ${travelers}p × ${numDays}d (₹${formatINR(transitDailyTotal)}) + ₹${formatINR(airportRoundTripPerVehicle)} airport transfer round-trip (${vehiclesCount} ${vehiclesCount === 1 ? "cab" : "cabs"})`
+
+  const transportFormula = !route.flightsApplicable
+    ? `~₹${formatINR(transportDaily)}/p/day local transit × ${travelers}p × ${numDays}d (₹${formatINR(transitDailyTotal)}) + ~₹${formatINR(intercityGroundTotal)} round-trip intercity road travel (${vehiclesCount} ${vehiclesCount === 1 ? "vehicle" : "vehicles"})`
+    : airportTransferTotal > 0
+    ? `~₹${formatINR(transportDaily)}/p/day transit × ${travelers}p × ${numDays}d (₹${formatINR(transitDailyTotal)}) + ₹${formatINR(pricing.transportation[tier].airportRoundTrip ?? 0)} airport transfer round-trip (${vehiclesCount} ${vehiclesCount === 1 ? "cab" : "cabs"})`
     : `~₹${formatINR(transportDaily)}/p/day transit × ${travelers} traveler${travelers > 1 ? "s" : ""} × ${numDays} day${numDays > 1 ? "s" : ""}`;
-  const flightFormula = flightsAvailable
+
+  const flightFormula = !route.flightsApplicable
+    ? `${route.modeLabel} (~${route.distanceKm || 120} km) — airfare not applicable for this route`
+    : flightsAvailable
     ? `~₹${formatINR(flightAvg)}/traveler (round-trip) × ${travelers} traveler${travelers > 1 ? "s" : ""}`
     : "Price unavailable";
+
   const activitiesFormula = activitiesBreakdownList.length > 0
     ? `${activitiesBreakdownList.length} scheduled activities itemized (free sights ₹0) × ${travelers} traveler${travelers > 1 ? "s" : ""}`
     : `~₹${formatINR(activitiesDaily)}/p/day × ${travelers} traveler${travelers > 1 ? "s" : ""} × ${numDays} day${numDays > 1 ? "s" : ""}`;
@@ -1727,6 +2225,16 @@ export function calculateTripCostBreakdown(
     flightEstimate,
     flightRangeText,
     flightPerPerson: flightAvg,
+    flightsAvailable,
+    flightsApplicable: route.flightsApplicable,
+    travelMode: route.mode,
+    travelModeLabel: route.modeLabel,
+    intercityTransportTotal: intercityGroundTotal,
+    origin: route.originName,
+    destination: route.destinationName,
+    originCountry: route.originCountry,
+    destinationCountry: route.destinationCountry,
+    distanceKm: route.distanceKm,
     stayTotal,
     foodTotal,
     activitiesTotal,
@@ -1755,9 +2263,8 @@ export function calculateTripCostBreakdown(
     stayNightly,
     foodDaily,
     transportDaily,
-    airportRoundTripPerVehicle,
+    airportRoundTripPerVehicle: pricing.transportation[tier].airportRoundTrip,
     airportTransferTotal,
-    flightsAvailable,
     stayFormula,
     foodFormula,
     transportFormula,

@@ -9,6 +9,13 @@ import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import Link from 'next/link';
 import ShareTripModal from '@/components/ShareTripModal';
+import {
+  getStaticCoordinates,
+  extractRouteFromText,
+  detectUserIntent,
+} from '@/lib/geocoding';
+
+export { extractRouteFromText, detectUserIntent };
 
 type ChatMessage = {
   role: string;
@@ -28,6 +35,7 @@ export type CollectedDetails = {
 };
 
 export type ChatBoxProps = {
+  initialPrompt?: string;
   onTripDetailsUpdate?: (details: {
     source?: string;
     destination?: string;
@@ -40,58 +48,11 @@ export type ChatBoxProps = {
     suggestions?: any;
     itinerary?: any;
     tripId?: string;
+    targetTab?: 'map' | 'suggestions' | 'itinerary';
   }) => void;
 };
 
-export function extractRouteFromText(text: string): {
-  source?: string;
-  destination?: string;
-  duration?: string;
-  startDate?: string;
-} {
-  const clean = text.trim();
-  let source: string | undefined;
-  let destination: string | undefined;
-  let duration: string | undefined;
-  let startDate: string | undefined;
-
-  // Pattern 1: from X to Y
-  const fromToMatch = clean.match(/(?:from)\s+([a-zA-Z\s]+?)\s+(?:to)\s+([a-zA-Z\s]+?)(?:\s+for\s+|\s+on\s+|$|\.|\?)/i);
-  if (fromToMatch) {
-    source = fromToMatch[1].trim();
-    destination = fromToMatch[2].trim();
-  } else {
-    // Pattern 2: from X
-    const fromMatch = clean.match(/(?:departing from|leaving from|originating in|\bfrom)\s+([a-zA-Z\s]+?)(?:\s+for\s+|\s+to\s+|\s+on\s+|$|\.|\?)/i);
-    if (fromMatch) {
-      source = fromMatch[1].trim();
-    }
-    // Pattern 3: to Y / travel to Y / visit Y
-    const toMatch = clean.match(/(?:travel to|travel in|go to|fly to|visit|visiting|headed to|trip to)\s+([a-zA-Z\s]+?)(?:\s+for\s+|\s+from\s+|\s+on\s+|$|\.|\?)/i);
-    if (toMatch) {
-      destination = toMatch[1].trim();
-    } else {
-      const fallbackTo = clean.match(/(?<!\b(?:want|need|like|hope|wish|plan))\s+to\s+([a-zA-Z\s]+?)(?:\s+for\s+|\s+from\s+|\s+on\s+|$|\.|\?)/i);
-      if (fallbackTo) {
-        destination = fallbackTo[1].trim();
-      }
-    }
-  }
-
-  const durMatch = clean.match(/(\d+)\s*(?:days?|weeks?)/i);
-  if (durMatch) {
-    duration = durMatch[0].trim();
-  }
-
-  const dateMatch = clean.match(/(?:\bon\s+|\bdate:\s*|\bstarting\s+)(\d{4}-\d{2}-\d{2}|\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]+|[A-Za-z]+\s+\d{1,2}(?:st|nd|rd|th)?)/i);
-  if (dateMatch) {
-    startDate = dateMatch[1].trim();
-  }
-
-  return { source, destination, duration, startDate };
-}
-
-function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
+function ChatBox({ initialPrompt, onTripDetailsUpdate }: ChatBoxProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'model',
@@ -108,8 +69,14 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [collected, setCollected] = useState<CollectedDetails>({});
 
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
+  const collectedRef = useRef(collected);
+  collectedRef.current = collected;
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const isSendingRef = useRef(false);
+  const hasProcessedPendingPromptRef = useRef(false);
   const { user } = useUser();
   const createTrip = useMutation(api.trips.createTrip);
 
@@ -117,27 +84,47 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  const onSend = async () => {
-    if (!input.trim() || loading || isSendingRef.current) return;
+  const onSend = async (overrideText?: string) => {
+    const userText = (typeof overrideText === 'string' ? overrideText : input).trim();
+    if (!userText || loading || isSendingRef.current) return;
     isSendingRef.current = true;
 
-    const userText = input.trim();
-    setInput('');
+    if (overrideText === undefined) {
+      setInput('');
+    }
 
-    const newMessages: ChatMessage[] = [...messages, { role: 'user', parts: [{ text: userText }] }];
+    const newMessages: ChatMessage[] = [...messagesRef.current, { role: 'user', parts: [{ text: userText }] }];
     setMessages(newMessages);
 
     // Immediate structured extraction for source, destination, duration, date from user query
     const extractedRoute = extractRouteFromText(userText);
-    let currentCollected = { ...collected };
+    const intent = detectUserIntent(userText);
+    let currentCollected = { ...collectedRef.current };
     if (extractedRoute.source) currentCollected.source = extractedRoute.source;
-    if (extractedRoute.destination) currentCollected.destination = extractedRoute.destination;
+    if (extractedRoute.destination) {
+      if (currentCollected.destination && currentCollected.destination.toLowerCase() !== extractedRoute.destination.toLowerCase()) {
+        // Destination changed: clear old coordinates so map doesn't retain old location
+        currentCollected.coordinates = undefined;
+      }
+      currentCollected.destination = extractedRoute.destination;
+      // Immediate static coordinate resolution for instant map update
+      const staticCoords = getStaticCoordinates(extractedRoute.destination);
+      if (staticCoords) {
+        currentCollected.coordinates = staticCoords;
+      }
+    }
     if (extractedRoute.duration && !currentCollected.duration) currentCollected.duration = extractedRoute.duration;
     if (extractedRoute.startDate) currentCollected.startDate = extractedRoute.startDate;
 
-    if (extractedRoute.source || extractedRoute.destination || extractedRoute.duration || extractedRoute.startDate) {
+    if (
+      extractedRoute.source ||
+      extractedRoute.destination ||
+      extractedRoute.duration ||
+      extractedRoute.startDate ||
+      intent.targetTab
+    ) {
       setCollected(currentCollected);
-      onTripDetailsUpdate?.({ ...currentCollected });
+      onTripDetailsUpdate?.({ ...currentCollected, targetTab: intent.targetTab });
     }
 
     // Free-tier optimization: Handle simple greetings & help locally without consuming Gemini API tokens
@@ -217,13 +204,26 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
       const suggestions = parsedData?.suggestions;
 
       // Update collected details state
-      let updatedCollected = { ...collected };
+      let updatedCollected = { ...collectedRef.current };
       if (currentCollected.source) updatedCollected.source = currentCollected.source;
       if (currentCollected.startDate) updatedCollected.startDate = currentCollected.startDate;
       if (extracted) {
         if (extracted.source) updatedCollected.source = extracted.source;
-        if (extracted.destination) updatedCollected.destination = extracted.destination;
-        if (extracted.coordinates) updatedCollected.coordinates = extracted.coordinates;
+        if (extracted.destination) {
+          if (
+            updatedCollected.destination &&
+            updatedCollected.destination.toLowerCase() !== extracted.destination.toLowerCase()
+          ) {
+            updatedCollected.coordinates = extracted.coordinates || undefined;
+          }
+          updatedCollected.destination = extracted.destination;
+        }
+        if (extracted.coordinates) {
+          updatedCollected.coordinates = extracted.coordinates;
+        } else if (updatedCollected.destination && !updatedCollected.coordinates) {
+          const quick = getStaticCoordinates(updatedCollected.destination);
+          if (quick) updatedCollected.coordinates = quick;
+        }
         if (extracted.duration) updatedCollected.duration = extracted.duration;
         if (extracted.startDate) updatedCollected.startDate = extracted.startDate;
         if (extracted.groupSize) updatedCollected.groupSize = extracted.groupSize;
@@ -258,6 +258,7 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
         ...updatedCollected,
         suggestions,
         itinerary,
+        targetTab: intent.targetTab,
       });
 
       // Save to Convex when itinerary is ready and user is authenticated
@@ -299,6 +300,22 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (hasProcessedPendingPromptRef.current) return;
+    if (typeof window === 'undefined') return;
+
+    try {
+      const pendingPrompt = initialPrompt || sessionStorage.getItem('pending_trip_prompt');
+      if (pendingPrompt && pendingPrompt.trim()) {
+        sessionStorage.removeItem('pending_trip_prompt');
+        hasProcessedPendingPromptRef.current = true;
+        onSend(pendingPrompt.trim());
+      }
+    } catch (e) {
+      console.error('Error handling pending trip prompt:', e);
+    }
+  }, []);
 
   const getFlightsHref = () => {
     const params = new URLSearchParams();
@@ -460,7 +477,7 @@ function ChatBox({ onTripDetailsUpdate }: ChatBoxProps) {
           <Button
             size='icon'
             className='absolute bottom-2.5 right-2.5 h-8 w-8 rounded-lg'
-            onClick={onSend}
+            onClick={() => onSend()}
             disabled={!input.trim() || loading}
           >
             {loading ? <Loader2 className='h-4 w-4 animate-spin' /> : <Send className='h-4 w-4' />}

@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { Textarea } from "@/components/ui/textarea" 
 import { Button } from "@/components/ui/button"
@@ -32,8 +32,17 @@ function Hero() {
 
   const { user, isLoaded } = useUser();
   const router = useRouter();
+  const [input, setInput] = useState('');
 
   const onSend = () => {
+    const trimmed = input.trim();
+    if (!trimmed) return;
+    try {
+      sessionStorage.setItem('pending_trip_prompt', trimmed);
+    } catch (e) {
+      console.error('Failed to save pending trip prompt to sessionStorage:', e);
+    }
+    setInput('');
     router.push('/create-new-trip');
   };
 
@@ -47,6 +56,8 @@ function Hero() {
         <div>
           <div className='border rounded-2xl p-4 relative '>
             <Textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
               placeholder='Create a trip from New York to Paris'
               className='w-full h-28 bg-transparent border-none focus-visible:ring-0'
               onKeyDown={(e) => {

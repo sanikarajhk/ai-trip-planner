@@ -26,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import { useMutation } from 'convex/react';
 import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
+import { useTrip } from '@/context/TripContext';
 import {
   getDestinationPricing,
   calculateTripCostBreakdown,
@@ -46,6 +47,10 @@ interface TripPricingPanelProps {
     hotels?: any;
     places?: any;
     pricing?: any;
+    source?: string;
+    origin?: string;
+    tripTitle?: string;
+    coordinates?: any;
   };
   currentUserId?: string;
   canEdit?: boolean;
@@ -56,14 +61,30 @@ export default function TripPricingPanel({
   currentUserId,
   canEdit = false,
 }: TripPricingPanelProps) {
+  const { activeTrip } = useTrip();
   const updateTripPricingMutation = useMutation(api.trips.updateTripPricing);
   const [isRecalculating, setIsRecalculating] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  // Extract origin from trip fields, itinerary, tripTitle, activeTrip context, or fallback
+  const origin = useMemo(() => {
+    if ((trip as any).source) return (trip as any).source;
+    if ((trip as any).origin) return (trip as any).origin;
+    if (trip.itinerary?.source) return trip.itinerary.source;
+    if (trip.itinerary?.origin) return trip.itinerary.origin;
+    if (trip.tripTitle) {
+      const fromMatch = trip.tripTitle.match(/(?:from)\s+([a-zA-Z\s]+?)\s+(?:to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+on|\s*[-–|]|$)/i);
+      if (fromMatch) return fromMatch[1].trim();
+      const toMatch = trip.tripTitle.match(/^([a-zA-Z\s]+?)\s+(?:to)\s+([a-zA-Z\s]+?)(?:\s+for|\s+on|\s*[-–|]|$)/i);
+      if (toMatch) return toMatch[1].trim();
+    }
+    return activeTrip?.source || 'Bengaluru';
+  }, [trip, activeTrip?.source]);
+
   // Pricing guide data for destination
   const pricingData = useMemo(() => {
-    return getDestinationPricing(trip.destination);
-  }, [trip.destination]);
+    return getDestinationPricing(trip.destination, origin);
+  }, [trip.destination, origin]);
 
   // Current live activity count from reactive itinerary
   const currentItineraryStats = useMemo(() => {
@@ -79,7 +100,8 @@ export default function TripPricingPanel({
       trip.pricing.currency === 'INR' &&
       trip.pricing.grandTotal &&
       trip.pricing.stayFormula &&
-      trip.pricing.travelers === expectedTravelers
+      trip.pricing.travelers === expectedTravelers &&
+      trip.pricing.flightsApplicable !== undefined
     ) {
       return trip.pricing as TripCostBreakdown;
     }
@@ -87,6 +109,10 @@ export default function TripPricingPanel({
       itinerary: trip.itinerary,
       groupSize: trip.groupSize,
       hotels: trip.hotels,
+      origin,
+      destination: trip.destination,
+      tripTitle: trip.tripTitle,
+      coordinates: trip.coordinates as [number, number],
     });
   });
 
@@ -99,7 +125,8 @@ export default function TripPricingPanel({
       trip.pricing.currency === 'INR' &&
       trip.pricing.grandTotal &&
       trip.pricing.stayFormula &&
-      trip.pricing.travelers === expectedTravelers
+      trip.pricing.travelers === expectedTravelers &&
+      trip.pricing.flightsApplicable !== undefined
     ) {
       setBreakdown(trip.pricing as TripCostBreakdown);
     }
@@ -119,6 +146,10 @@ export default function TripPricingPanel({
         itinerary: trip.itinerary,
         groupSize: trip.groupSize,
         hotels: trip.hotels,
+        origin,
+        destination: trip.destination,
+        tripTitle: trip.tripTitle,
+        coordinates: trip.coordinates as [number, number],
       });
       setBreakdown(fresh);
 
@@ -241,9 +272,15 @@ export default function TripPricingPanel({
                 ~₹{formatINR(breakdown.dailyTotal)} / day ground expenses for {travelers} {travelers === 1 ? 'traveler' : 'travelers'} ({days} {days === 1 ? 'day' : 'days'})
               </span>
             </div>
-            {breakdown.flightsAvailable && (
+            {breakdown.flightsApplicable !== false && breakdown.flightsAvailable ? (
               <p className='text-xs text-muted-foreground'>
                 Includes estimated round-trip airfare: ~₹{formatINR(breakdown.flightEstimate)} ({breakdown.flightRangeText} per ticket)
+              </p>
+            ) : (
+              <p className='text-xs text-muted-foreground'>
+                {breakdown.travelModeLabel
+                  ? `${breakdown.travelModeLabel} (~${breakdown.distanceKm || 120} km) — airfare is not applicable for this route.`
+                  : 'Ground travel route — round-trip airfare is not applicable.'}
               </p>
             )}
           </div>
@@ -255,6 +292,11 @@ export default function TripPricingPanel({
             <span className='text-muted-foreground'>
               Destination: {pricingData.name} ({pricingData.country})
             </span>
+            {breakdown.origin && (
+              <span className='text-muted-foreground'>
+                Route: {breakdown.origin} → {pricingData.name} ({breakdown.travelModeLabel || 'Direct'})
+              </span>
+            )}
             <span className='text-muted-foreground'>
               Shared Itinerary Activities: {breakdown.activitiesCount || 0} scheduled
             </span>
@@ -283,10 +325,24 @@ export default function TripPricingPanel({
               </div>
               <div className='flex items-center gap-2.5'>
                 <span className='font-semibold text-foreground'>
-                  {breakdown.flightsAvailable ? `₹${formatINR(breakdown.flightEstimate)}` : '—'}
+                  {breakdown.flightsApplicable !== false && breakdown.flightsAvailable
+                    ? `₹${formatINR(breakdown.flightEstimate)}`
+                    : '₹0'}
                 </span>
-                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${breakdown.flightsAvailable ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
-                  {breakdown.flightsAvailable ? 'Estimated' : 'Price unavailable'}
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    breakdown.flightsApplicable === false
+                      ? 'bg-muted text-muted-foreground'
+                      : breakdown.flightsAvailable
+                      ? 'bg-primary/10 text-primary'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  {breakdown.flightsApplicable === false
+                    ? 'Not applicable for this trip'
+                    : breakdown.flightsAvailable
+                    ? 'Estimated'
+                    : 'Price unavailable'}
                 </span>
               </div>
             </div>

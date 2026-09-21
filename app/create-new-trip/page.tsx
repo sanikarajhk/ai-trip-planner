@@ -27,6 +27,7 @@ export type TripDetails = {
     hotels?: Array<{ name: string; rating: number; address?: string; price?: string; highlight?: string }>;
     places?: Array<{ name: string; description: string; category?: string }>;
   };
+  targetTab?: 'map' | 'suggestions' | 'itinerary';
 };
 
 function CreateNewTrip() {
@@ -74,8 +75,13 @@ function CreateNewTrip() {
               interests: details.interests,
               coordinates: details.coordinates,
             });
-            if (details.itinerary) {
+
+            if (details.targetTab) {
+              setActiveTab(details.targetTab);
+            } else if (details.itinerary) {
               setActiveTab('itinerary');
+            } else if (activeTab === 'map') {
+              // Maintain map view if user is already on the map
             } else if (details.destination || details.suggestions) {
               setActiveTab('suggestions');
             }
@@ -138,12 +144,16 @@ function CreateNewTrip() {
         </div>
 
         <div className='flex-1'>
-          {activeTab === 'map' && (
+          <div className={activeTab === 'map' ? 'block h-full' : 'hidden'}>
             <GlobalMap
               destination={tripDetails.destination}
               coordinates={tripDetails.coordinates}
+              onCoordinatesResolved={(coords) => {
+                setTripDetails(prev => ({ ...prev, coordinates: coords }));
+                updateActiveTrip({ coordinates: coords });
+              }}
             />
-          )}
+          </div>
           {activeTab === 'suggestions' && (
             <SuggestionsPanel
               destination={tripDetails.destination}
